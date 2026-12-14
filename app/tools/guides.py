@@ -23,6 +23,8 @@ GUIDES = {
  "cat-in-the-hat-2026-appropriate-for-kids": ("Is The Cat in the Hat (2026) Appropriate for Kids?", "Parent guide"),
  "ray-gunn-appropriate-for-kids": ("Is Ray Gunn Appropriate for Kids?", "Parent guide"),
  "ebenezer-christmas-carol-appropriate-for-kids": ("Is Ebenezer: A Christmas Carol Appropriate for Kids?", "Parent guide"),
+ "best-family-movies-peacock": ("Best Family Movies on Peacock", "By service"),
+ "best-family-movies-hulu": ("Best Family Movies on Hulu", "By service"),
  "new-family-movies-this-month": ("New Family Movies & Shows This Month", "New releases"),
  "toy-story-5-appropriate-for-kids": ("Is Toy Story 5 Appropriate for Kids?", "Parent guide"),
  "spider-man-brand-new-day-appropriate-for-kids": ("Is Spider-Man: Brand New Day Appropriate for Kids?", "Parent guide"),
@@ -35,6 +37,8 @@ GUIDES = {
  "screen-time-guidelines-by-age-2026": ("Screen Time Guidelines by Age (2026)", "Screen time"),
 }
 RELATED = {
+ "best-family-movies-peacock": ["best-family-movies-hulu","disney-plus-family-movies-by-age","best-family-movies-netflix","free-kids-movies-online"],
+ "best-family-movies-hulu": ["best-family-movies-peacock","disney-plus-family-movies-by-age","best-family-movies-amazon-prime","christmas-movies-for-kids"],
  "new-family-movies-december-2026": ["hexed-appropriate-for-kids", "avengers-doomsday-appropriate-for-kids", "christmas-movies-for-kids", "new-family-movies-this-month"],
  "avengers-doomsday-appropriate-for-kids": ["new-family-movies-december-2026", "movie-ratings-guide-parents", "spider-man-brand-new-day-appropriate-for-kids", "best-movies-for-10-year-olds"],
  "hunger-games-sunrise-on-the-reaping-appropriate-for-kids": ["new-family-movies-december-2026", "movie-ratings-guide-parents", "best-movies-for-10-year-olds", "avengers-doomsday-appropriate-for-kids"],
@@ -42,7 +46,7 @@ RELATED = {
  "ray-gunn-appropriate-for-kids": ["new-family-movies-december-2026", "best-family-movies-netflix", "movie-ratings-guide-parents", "best-movies-for-10-year-olds"],
  "ebenezer-christmas-carol-appropriate-for-kids": ["christmas-movies-for-kids", "new-family-movies-december-2026", "movie-ratings-guide-parents", "movies-for-siblings-different-ages"],
  "valentines-day-movies-for-kids": ["movies-for-siblings-different-ages","disney-plus-family-movies-by-age","family-movies-parents-enjoy-too","calm-bedtime-movies-kids"],
- "free-kids-movies-online": ["best-family-movies-netflix","disney-plus-family-movies-by-age","best-family-movies-amazon-prime","screen-time-guidelines-by-age-2026"],
+ "free-kids-movies-online": ["best-family-movies-peacock","best-family-movies-netflix","disney-plus-family-movies-by-age","best-family-movies-amazon-prime","screen-time-guidelines-by-age-2026"],
  "hexed-appropriate-for-kids": ["new-family-movies-this-month","disney-plus-family-movies-by-age","best-movies-for-8-year-olds","movie-ratings-guide-parents"],
  "christmas-movies-for-kids": ["valentines-day-movies-for-kids","thanksgiving-movies-for-kids","best-family-movies-netflix","disney-plus-family-movies-by-age","movies-for-siblings-different-ages"],
  "thanksgiving-movies-for-kids": ["christmas-movies-for-kids","best-halloween-movies-for-kids","movies-for-siblings-different-ages","best-family-movies-netflix","disney-plus-family-movies-by-age"],
