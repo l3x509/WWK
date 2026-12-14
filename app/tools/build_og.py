@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "public"
 SITE = "https://watchwithkids.com"
-ICONS = [("valentine", "💝"), ("free-kids", "🆓"), ("hexed", "✨"), ("halloween", "🎃"), ("thanksgiving", "🦃"), ("christmas", "🎄"), ("bedtime", "🌙"), ("rainy", "🌧️"), ("netflix", "🎬"), ("amazon", "📦"), ("disney", "🏰"),
+ICONS = [("december", "🎁"), ("avengers", "🦸"), ("hunger-games", "🏹"), ("cat-in-the-hat", "🎩"), ("ray-gunn", "🚀"), ("ebenezer", "👻"), ("valentine", "💝"), ("free-kids", "🆓"), ("hexed", "✨"), ("halloween", "🎃"), ("thanksgiving", "🦃"), ("christmas", "🎄"), ("bedtime", "🌙"), ("rainy", "🌧️"), ("netflix", "🎬"), ("amazon", "📦"), ("disney", "🏰"),
          ("screen-time", "⏱️"), ("ratings", "🔎"), ("siblings", "👫"), ("spider", "🕷️"), ("toy-story", "🤠"), ("moana", "🌊"),
          ("shows", "📺"), ("year-old", "🍿"), ("parents", "🛋️"), ("new-family", "✨")]
 
