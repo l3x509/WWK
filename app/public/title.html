@@ -213,7 +213,7 @@
         '<p class="overview">' + W.esc(d.overview || "No description available.") + '</p></div></div>' +
 
       '<section class="card verdict"><h3>Is it OK for my kids?</h3><div class="big">' + verdict + '</div><p class="why">' + why + '</p>' +
-        W.meterHtml(m) +
+        W.meterHtml(m, true) +
         (adv.notForKids ? "" : '<div class="ages" role="list" aria-label="Suitability by age">' + adv.perAge.map(function (x) {
           return '<div class="' + x.status + '" role="listitem" title="' + (x.status === "ok" ? "Good fit" : x.status === "maybe" ? "Borderline, preview first" : "Probably too soon") + '"><b>' + x.age + '</b>' + (x.status === "ok" ? "OK" : x.status === "maybe" ? "Maybe" : "Wait") + "</div>";
         }).join("") + '</div><p class="legend"><span>OK = good fit</span><span>Maybe = preview first</span><span>Wait = probably too soon</span></p>') +

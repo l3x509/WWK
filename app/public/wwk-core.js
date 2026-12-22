@@ -42,7 +42,7 @@
 
   var CERT_SCARE = { "G": 0, "TV-Y": 0, "TV-G": 0, "TV-Y7": 0.5, "TV-Y7-FV": 1, "PG": 1, "TV-PG": 1, "PG-13": 2, "TV-14": 2, "R": 3, "TV-MA": 3, "NC-17": 3 };
   var SCARY_WORDS = /\b(monster|ghost|haunted|zombie|demon|vampire|witch|skeleton|serial killer|murder|kidnapp|slasher|supernatural|nightmare|possession|creepy|scary|horror|evil spirit|werewolf)/i;
-  var SAD_WORDS = /\b(death|dies|grief|loss of|orphan|funeral|cancer|terminal|sacrifice|tragedy|bereave|heartbreak|mourning|widow|abandon)/i;
+  var SAD_WORDS = /\b(death|dies|grief|loss of|orphan|funeral|cancer|terminal|sacrifice|tragedy|bereave|heartbreak|mourning|widow|abandon|dying|euthan|suicide|passed away|passes away|tearjerker|tear jerker|heartbreaking|terminal illness|dog dies|pet death)/i;
 
   function count(words, list) { var n = 0; (list || []).forEach(function (k) { if (words.test(k)) n++; }); return n; }
   function lvl(score, lo, hi) { return score <= lo ? 0 : score <= hi ? 1 : 2; }
@@ -69,7 +69,7 @@
     if (has(36)) d += 0.5;
     var kd = count(SAD_WORDS, info.keywords);
     d += kd >= 2 ? 1.5 : kd === 1 ? 1 : 0;
-    if (d > 0) d -= Math.min(0.5, soft / 2);
+    if (d > 0 && (has(16) || has(35))) d -= Math.min(0.5, soft / 2); // family DRAMAS (no animation/comedy) keep their weight
     return { scare: lvl(s, 0.75, 2.25), sad: lvl(d, 0.75, 1.75) };
   }
 
@@ -81,7 +81,7 @@
       if (ed && typeof ed[k] === "number") return { lvl: ed[k], src: "ed" };
       return { lvl: es[k], src: "est" };
     }
-    return { scare: axis("scare"), sad: axis("sad") };
+    return { scare: axis("scare"), sad: axis("sad"), title: info.title || "", year: info.year || null };
   }
 
   function pips(n) { return [0, 1, 2].map(function (i) { return "<i" + (i <= n ? ' class="on"' : "") + "></i>"; }).join(""); }
@@ -91,10 +91,41 @@
       '<span class="m-label">' + label + '</span><span class="m-pips" aria-hidden="true">' + pips(a.lvl) + '</span>' +
       '<span class="m-lv">' + LEVELS[a.lvl] + (a.src === "est" ? ' <small>(est.)</small>' : "") + '</span></span>';
   }
-  function meterHtml(m) {
+  function reportHref(m) {
+    var t = (m.title || "this title") + (m.year ? " (" + m.year + ")" : "");
+    var body = "Title: " + t + "\nShown as: Scary " + LEVELS[m.scare.lvl] + (m.scare.src === "est" ? " (est.)" : "") +
+      ", Sad " + LEVELS[m.sad.lvl] + (m.sad.src === "est" ? " (est.)" : "") + "\nWhat looks wrong:\n";
+    return "mailto:hello@watchwithkids.com?subject=" + encodeURIComponent("Rating feedback: " + t) + "&body=" + encodeURIComponent(body);
+  }
+  // report=true adds a small "Wrong rating?" mail link (only where the meter is not already inside a link).
+  function meterHtml(m, report) {
     var anyEd = m.scare.src === "ed" || m.sad.src === "ed";
     return '<div class="wwk-meter' + (anyEd ? " has-ed" : "") + '" role="group" aria-label="Scary: ' + LEVELS[m.scare.lvl] + ', Sad: ' + LEVELS[m.sad.lvl] + '">' +
-      meterRow("Scary", m.scare) + meterRow("Sad", m.sad) + "</div>";
+      meterRow("Scary", m.scare) + meterRow("Sad", m.sad) +
+      (report && m.title ? '<a class="m-report" href="' + esc(reportHref(m)) + '" onclick="event.stopPropagation()" rel="nofollow">Wrong rating?</a>' : "") + "</div>";
+  }
+
+  /* "Why this pick": plain facts about the filters that produced the card, plus a parent heads-up. */
+  function whyParts(c) {
+    var kids = (c.kids || []).filter(function (n) { return n > 0 || n === 0; });
+    var out = [];
+    if (kids.length) out.push("Picked for " + (kids.length === 1 ? "age " + kids[0] : "ages " + kids.slice().sort(function (a, b) { return a - b; }).join(", ")));
+    var moods = (c.moods || []).filter(Boolean);
+    if (moods.length) out.push("matches your " + moods.join(" + ") + " mood");
+    if (c.maxLen && c.runtime && c.runtime <= c.maxLen) out.push(fmtRuntime(c.runtime) + ", within your time limit");
+    var warn = [];
+    var m = c.meter;
+    if (m) {
+      if (m.sad.lvl === 2) warn.push("sad themes");
+      if (m.scare.lvl === 2) warn.push("intense or scary scenes");
+      if (warn.length) warn = ["Heads-up: " + warn.join(" and ") + ((m.sad.lvl === 2 && m.sad.src === "est") || (m.scare.lvl === 2 && m.scare.src === "est") ? " (our estimate, not reviewed yet)" : "")];
+    }
+    return { why: out.length ? out.join(" · ") : "", warn: warn[0] || "" };
+  }
+  function whyHtml(c) {
+    var p = whyParts(c);
+    if (!p.why && !p.warn) return "";
+    return (p.why ? '<p class="why-pick">' + esc(p.why) + "</p>" : "") + (p.warn ? '<p class="why-warn">' + esc(p.warn) + "</p>" : "");
   }
 
   /* ---------- one-call title details ---------- */
@@ -273,7 +304,7 @@
   }
 
   var api = { norm: norm, esc: esc, fmtRuntime: fmtRuntime, loadMeters: loadMeters, editorial: editorial, estimate: estimate,
-    meterFor: meterFor, meterHtml: meterHtml, parseDetails: parseDetails, fetchDetails: fetchDetails,
+    meterFor: meterFor, meterHtml: meterHtml, whyParts: whyParts, whyHtml: whyHtml, reportHref: reportHref, parseDetails: parseDetails, fetchDetails: fetchDetails,
     parseProviders: parseProviders, parseVideo: parseVideo, parseRecs: parseRecs, ageAdvice: ageAdvice, themeChips: themeChips,
     spoilerish: spoilerish, parseSearch: parseSearch, searchTitles: searchTitles, tokenFor: tokenFor, parseToken: parseToken, parseList: parseList, buildListUrl: buildListUrl, tally: tally, cleanName: cleanName, MAX_ITEMS: MAX_ITEMS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

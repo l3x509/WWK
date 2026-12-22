@@ -29,6 +29,15 @@
    ],
    "title": "Arthur Christmas"
   },
+  "bridgetoterabithia": {
+   "manual": true,
+   "sad": 2,
+   "src": [
+    "common-sense-media"
+   ],
+   "title": "Bridge to Terabithia",
+   "year": 2007
+  },
   "casper": {
    "scare": 0,
    "src": [
@@ -36,6 +45,16 @@
    ],
    "title": "Casper",
    "year": 1995
+  },
+  "charlottesweb": {
+   "manual": true,
+   "sad": 1,
+   "src": [
+    "common-sense-media",
+    "moviemom"
+   ],
+   "title": "Charlotte's Web",
+   "year": 2006
   },
   "coco": {
    "sad": 2,
@@ -119,6 +138,14 @@
    ],
    "title": "Goosebumps",
    "year": 2015
+  },
+  "hachiadogstale": {
+   "manual": true,
+   "sad": 2,
+   "src": [
+    "common-sense-media"
+   ],
+   "title": "Hachi: A Dog's Tale"
   },
   "hocuspocus": {
    "scare": 1,
@@ -241,6 +268,16 @@
     "best-movies-for-8-year-olds"
    ],
    "title": "The Incredibles"
+  },
+  "thelandbeforetime": {
+   "manual": true,
+   "sad": 2,
+   "scare": 1,
+   "src": [
+    "common-sense-media"
+   ],
+   "title": "The Land Before Time",
+   "year": 1988
   },
   "thelegomovie": {
    "sad": 0,

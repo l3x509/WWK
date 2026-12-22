@@ -12,6 +12,10 @@
 .wwk-meter .lv1.est .m-pips i.on{border-color:#f59e0b}
 .wwk-meter .lv2.est .m-pips i.on{border-color:#e0624a}
 .wwk-meter .m-lv small{font-size:9px;color:#7e7e98}
+.wwk-meter .m-report{font-family:var(--font-mono,monospace);font-size:10px;color:#7e7e98;text-decoration:underline;margin-left:auto;letter-spacing:.04em}
+.wwk-meter .m-report:hover,.wwk-meter .m-report:focus-visible{color:#f59e0b}
+.why-pick{font-size:12px;color:#b9b9d0;margin:6px 0 0;line-height:1.4}
+.why-warn{font-size:12px;color:#e8b04a;margin:3px 0 0;line-height:1.4}
 .runtime-chip{font-family:var(--font-mono,monospace);font-size:10px;color:#b9b9d0;border:1px solid #2a2a3a;border-radius:6px;padding:2px 7px;letter-spacing:.04em}
 .card-footer .footer-right{display:flex;gap:6px;align-items:center}
 

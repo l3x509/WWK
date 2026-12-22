@@ -29,6 +29,35 @@ assert.strictEqual(E({ cert: "PG", genres: [18], keywords: ["death of mother", "
 assert.strictEqual(E({ cert: "G", genres: [16, 35] }).sad, 0);
 assert.strictEqual(E({ cert: "", genres: [] }).scare, 1, "unknown rating is cautious (medium)");
 
+
+// sad-skew fixes: a family DRAMA is not scored Low, and extra grief words count
+assert.strictEqual(E({ cert: "G", genres: [18, 10751], keywords: ["dog", "loyalty"] }).sad, 1, "G family drama = Medium sad estimate");
+assert.strictEqual(E({ cert: "PG", genres: [16, 10751, 35], keywords: [] }).sad, 0, "animated family comedy stays Low");
+assert.strictEqual(E({ cert: "PG", genres: [18, 10751], keywords: ["dog dies", "tearjerker"] }).sad, 2);
+// hand-rated sad titles win over the estimate
+m = W.meterFor(meters, { title: "Hachi: A Dog's Tale", year: 2009, cert: "G", genres: [18, 10751], keywords: [] });
+assert.deepStrictEqual([m.sad.src, m.sad.lvl, m.scare.src], ["ed", 2, "est"]);
+m = W.meterFor(meters, { title: "Bridge to Terabithia", year: 2007, cert: "PG", genres: [12, 18, 10751, 14], keywords: [] });
+assert.strictEqual(m.sad.lvl, 2);
+m = W.meterFor(meters, { title: "Charlotte's Web", year: 1973, cert: "G", genres: [16], keywords: [] });
+assert.strictEqual(m.sad.src, "est", "2006 rating must not apply to the 1973 film");
+
+// report link + why-this-pick
+m = W.meterFor(meters, { title: 'Tom & "Jerry"', year: 2021, cert: "PG", genres: [16, 35], keywords: [] });
+assert(!/m-report/.test(W.meterHtml(m)), "no report link unless asked");
+const rh = W.meterHtml(m, true);
+assert(/class="m-report" href="mailto:hello@watchwithkids.com\?subject=/.test(rh));
+assert(!/Tom & "Jerry"/.test(rh), "title must be escaped/encoded in the link");
+assert(/%22Jerry%22/.test(W.reportHref(m)));
+let why = W.whyParts({ meter: W.meterFor(meters, { title: "Hachi: A Dog's Tale", cert: "G", genres: [18], keywords: [] }), kids: [8, 5], moods: ["calm"], maxLen: 120, runtime: 93 });
+assert.strictEqual(why.why, "Picked for ages 5, 8 \u00b7 matches your calm mood \u00b7 1h 33m, within your time limit");
+assert.strictEqual(why.warn, "Heads-up: sad themes");
+why = W.whyParts({ meter: { scare: { lvl: 2, src: "est" }, sad: { lvl: 0, src: "est" } }, kids: [6], moods: [], maxLen: 0, runtime: 90 });
+assert.strictEqual(why.why, "Picked for age 6");
+assert.strictEqual(why.warn, "Heads-up: intense or scary scenes (our estimate, not reviewed yet)");
+assert.strictEqual(W.whyHtml({ meter: { scare: { lvl: 0, src: "ed" }, sad: { lvl: 0, src: "ed" } }, kids: [], moods: [] }), "");
+assert(!/<script/.test(W.whyHtml({ meter: { scare: { lvl: 0 }, sad: { lvl: 0 } }, kids: [6], moods: ["<script>"] })));
+
 // details parsing: append_to_response shapes (movie + tv)
 const mv = W.parseDetails("movie", { id: 1, title: "X", release_date: "2020-05-01", runtime: 98, genres: [{ id: 16 }],
   keywords: { keywords: [{ name: "ghost" }] }, release_dates: { results: [{ iso_3166_1: "US", release_dates: [{ certification: "" }, { certification: "PG" }] }] },

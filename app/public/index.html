@@ -1767,10 +1767,16 @@ async function enrichCardEl(card) {
       const meters = await WWK.loadMeters();
       const d = data.details;
       const cardGenres = (card.dataset.genres || "").split(",").filter(Boolean).map(Number);
-      mt.innerHTML = WWK.meterHtml(WWK.meterFor(meters, {
+      const meter = WWK.meterFor(meters, {
         title: (d && d.title) || card.dataset.title, year: (d && d.year) || Number(card.dataset.year) || null,
         cert: data.cert, genres: (d && d.genres.length) ? d.genres : cardGenres, keywords: d ? d.keywords : [],
-      }));
+      });
+      mt.innerHTML = WWK.meterHtml(meter, true);
+      // "Why this pick" only on live finder results (not on saved-list cards, where today's filters don't apply)
+      const wy = card.querySelector(`[data-why="${id}"]`);
+      if (wy && card.closest("#card-grid")) {
+        wy.innerHTML = WWK.whyHtml({ meter, kids: state.kids, moods: state.moods, maxLen: state.maxLen, runtime: data.runtime });
+      }
     } catch { mt.remove(); }
   }
 
@@ -1968,6 +1974,7 @@ function makeCard(item, idx, animate) {
       ${genres?`<div class="card-genres">${genres}</div>`:""}
       <p class="card-overview">${overview}</p>
       <div class="wwk-meter-slot" data-meter="${id}"></div>
+      <div class="why-slot" data-why="${id}"></div>
       <div class="platform-chips" data-platforms="${id}"><span class="platform-chips-loading">···</span></div>
       <div class="card-footer">
         <span class="parent-label">Age rating</span>
@@ -2160,6 +2167,7 @@ function renderSpotlight() {
         <span class="cert-chip loading" data-cert="${id}">···</span> <span class="runtime-chip" data-runtime="${id}" hidden></span>
         <p class="spotlight-overview">${overview}</p>
         <div class="wwk-meter-slot" data-meter="${id}"></div>
+        <div class="why-slot" data-why="${id}"></div>
         <div class="platform-chips" data-platforms="${id}"><span class="platform-chips-loading">···</span></div>
         <button class="roll-again-btn" id="roll-again">🎲 Roll again</button>
       </div>
