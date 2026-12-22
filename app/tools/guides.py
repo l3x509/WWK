@@ -34,9 +34,11 @@ GUIDES = {
  "movies-for-siblings-different-ages": ("What to Watch When Your Kids Are Different Ages", "Mixed ages"),
  "family-movies-parents-enjoy-too": ("Family Movies Parents Actually Enjoy Too", "For parents"),
  "movie-ratings-guide-parents": ("What G, PG and PG-13 Actually Mean", "Basics"),
+ "is-this-movie-too-scary-for-kids": ("Is This Movie Too Scary for My Child?", "Basics"),
  "screen-time-guidelines-by-age-2026": ("Screen Time Guidelines by Age (2026)", "Screen time"),
 }
 RELATED = {
+ "is-this-movie-too-scary-for-kids": ["movie-ratings-guide-parents","best-halloween-movies-for-kids","calm-bedtime-movies-kids","best-movies-for-6-year-olds"],
  "best-family-movies-peacock": ["best-family-movies-hulu","disney-plus-family-movies-by-age","best-family-movies-netflix","free-kids-movies-online"],
  "best-family-movies-hulu": ["best-family-movies-peacock","disney-plus-family-movies-by-age","best-family-movies-amazon-prime","christmas-movies-for-kids"],
  "new-family-movies-december-2026": ["hexed-appropriate-for-kids", "avengers-doomsday-appropriate-for-kids", "christmas-movies-for-kids", "new-family-movies-this-month"],
