@@ -29,6 +29,16 @@
    ],
    "title": "Arthur Christmas"
   },
+  "avengersdoomsday": {
+   "manual": true,
+   "sad": 2,
+   "scare": 2,
+   "src": [
+    "avengers-doomsday-appropriate-for-kids"
+   ],
+   "title": "Avengers: Doomsday",
+   "year": 2026
+  },
   "bridgetoterabithia": {
    "manual": true,
    "sad": 2,
@@ -81,6 +91,16 @@
    ],
    "title": "Corpse Bride",
    "year": 2005
+  },
+  "ebenezer": {
+   "manual": true,
+   "sad": 1,
+   "scare": 2,
+   "src": [
+    "ebenezer-christmas-carol-appropriate-for-kids"
+   ],
+   "title": "Ebenezer",
+   "year": 2026
   },
   "elf": {
    "sad": 0,
@@ -147,6 +167,15 @@
    ],
    "title": "Hachi: A Dog's Tale"
   },
+  "hexed": {
+   "manual": true,
+   "sad": 1,
+   "src": [
+    "hexed-appropriate-for-kids"
+   ],
+   "title": "Hexed",
+   "year": 2026
+  },
   "hocuspocus": {
    "scare": 1,
    "src": [
@@ -186,7 +215,8 @@
    "src": [
     "best-movies-for-8-year-olds"
    ],
-   "title": "Moana"
+   "title": "Moana",
+   "year": 2016
   },
   "monsterhouse": {
    "scare": 2,
@@ -221,6 +251,15 @@
    ],
    "title": "Puss in Boots: The Last Wish"
   },
+  "raygunn": {
+   "manual": true,
+   "scare": 2,
+   "src": [
+    "ray-gunn-appropriate-for-kids"
+   ],
+   "title": "Ray Gunn",
+   "year": 2026
+  },
   "songofthesea": {
    "sad": 1,
    "scare": 0,
@@ -228,6 +267,15 @@
     "best-movies-for-8-year-olds"
    ],
    "title": "Song of the Sea"
+  },
+  "spidermanbrandnewday": {
+   "manual": true,
+   "scare": 2,
+   "src": [
+    "spider-man-brand-new-day-appropriate-for-kids"
+   ],
+   "title": "Spider-Man: Brand New Day",
+   "year": 2026
   },
   "spidermanintothespiderverse": {
    "sad": 1,
@@ -253,6 +301,15 @@
    "title": "The Addams Family",
    "year": 2019
   },
+  "thecatinthehat": {
+   "manual": true,
+   "scare": 1,
+   "src": [
+    "cat-in-the-hat-2026-appropriate-for-kids"
+   ],
+   "title": "The Cat in the Hat",
+   "year": 2026
+  },
   "thegrinch": {
    "sad": 1,
    "scare": 0,
@@ -260,6 +317,16 @@
     "christmas-movies-for-kids"
    ],
    "title": "The Grinch"
+  },
+  "thehungergamessunriseonthereaping": {
+   "manual": true,
+   "sad": 2,
+   "scare": 2,
+   "src": [
+    "hunger-games-sunrise-on-the-reaping-appropriate-for-kids"
+   ],
+   "title": "The Hunger Games: Sunrise on the Reaping",
+   "year": 2026
   },
   "theincredibles": {
    "sad": 0,

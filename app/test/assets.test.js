@@ -9,4 +9,10 @@ for (const p of pages) for (const m of fs.readFileSync(p, "utf8").matchAll(/(?:h
   links++;
 }
 assert(links > 0);
-console.log("asset stamps ok");
+// Share previews must describe their own page (copied templates once left another movie's title on eight articles)
+for (const f of fs.readdirSync(path.join(pub, "blog"))) {
+  const h = fs.readFileSync(path.join(pub, "blog", f), "utf8"), slug = f.replace(".html", "");
+  assert(new RegExp(`property="og:url"\\s+content="https://watchwithkids.com/blog/${slug}"`).test(h), slug + ": wrong og:url");
+  if (!slug.startsWith("toy-story")) assert(!/(og|twitter):title"\s+content="[^"]*Toy Story 5/.test(h), slug + ": wrong share title");
+}
+console.log("asset stamps and share previews ok");

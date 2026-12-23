@@ -97,14 +97,20 @@ const S = W.parseSearch({ results: [
 assert.deepStrictEqual(S.map(x => x.type + x.id), ["movie1", "show3"]);
 assert.strictEqual(S[0].year, 2001);
 const mk = (s, d) => ({ scare: { lvl: s }, sad: { lvl: d } });
-assert.strictEqual(W.ageAdvice(mk(0, 0)).minAge, 3);
-assert.strictEqual(W.ageAdvice(mk(1, 0)).minAge, 7);
-assert.strictEqual(W.ageAdvice(mk(0, 2)).minAge, 5);
+assert.strictEqual(W.ageAdvice(mk(0, 0), "G").minAge, 3);
+assert.strictEqual(W.ageAdvice(mk(1, 0), "G").minAge, 7);
+assert.strictEqual(W.ageAdvice(mk(0, 2), "G").minAge, 5);
 assert.strictEqual(W.ageAdvice(mk(1, 1)).minAge, 8);
 assert.strictEqual(W.ageAdvice(mk(2, 2)).notForKids, true);
 assert.strictEqual(W.ageAdvice(mk(0, 0), "R").notForKids, true);
 assert.strictEqual(W.ageAdvice(mk(2, 0), "PG-13").notForKids, false);
-const ps = W.ageAdvice(mk(1, 0)).perAge;
+// the US rating sets a floor: a low estimate must never make a PG-13 movie look fine for an 8-year-old
+for (const s of [0, 1, 2]) for (const d of [0, 1, 2]) {
+  assert(W.ageAdvice(mk(s, d), "PG-13").minAge >= 13); assert(W.ageAdvice(mk(s, d), "TV-14").minAge >= 14); assert(W.ageAdvice(mk(s, d), "PG").minAge >= 6);
+}
+assert.strictEqual(W.ageAdvice(mk(0, 0), null).minAge, 8); assert.strictEqual(W.ageAdvice(mk(0, 0), null).unrated, true); assert.strictEqual(W.ageAdvice(mk(0, 0), "NR").unrated, true);
+assert.strictEqual(W.ageAdvice({ scare: { lvl: 0, src: "ed" }, sad: { lvl: 0, src: "ed" } }, "PG").minAge, 3, "a full hand rating outranks the PG minimum");
+const ps = W.ageAdvice(mk(1, 0), "G").perAge;
 assert.deepStrictEqual([ps[0].status, ps[3].status, ps[4].status], ["wait", "maybe", "ok"]); // ages 3, 6, 7
 const pr = W.parseProviders({ "watch/providers": { results: { US: { link: "https://x", flatrate: [{ provider_name: "Netflix", logo_path: "/n.png" }], rent: [{ provider_name: "Amazon Video" }] } } } });
 assert.strictEqual(pr.stream[0].name, "Netflix"); assert.strictEqual(pr.rent[0].isAmazon, true); assert.strictEqual(pr.buy.length, 0);

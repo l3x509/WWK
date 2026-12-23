@@ -143,13 +143,13 @@
   <section class="card how" id="how">
     <h3>How our meters work</h3>
     <p><b>Scary and sad</b> are shown as Low, Medium or High. Where we have reviewed a title ourselves, the meter says so and is solid. Everything else is marked <b>(est.)</b>: an automatic estimate from the US age rating, genres and plot themes. Estimates are a starting point, not a verdict, and they can be wrong in both directions.</p>
-    <p><b>Suggested starting age</b> is a rule of thumb combining the two meters. Every child is different: you know yours best, and a quick preview is the surest check.</p>
+    <p><b>Suggested starting age</b> is a rule of thumb combining the US age rating and the two meters. A PG-13 movie never starts below 13 unless our own parent guide says so. Every child is different: you know yours best, and a quick preview is the surest check.</p>
     <p>Think a rating is off? Use the feedback buttons on any title. We read them.</p>
   </section>
   <p class="attrib">Movie and TV data from <a href="https://www.themoviedb.org/" rel="noopener" target="_blank">TMDB</a>. Streaming availability data provided by <a href="https://www.justwatch.com/" rel="noopener" target="_blank">JustWatch</a> via TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Availability is for the US and changes often.</p>
 </main>
 
-<script src="/wwk-core.js?v=0dddeb45"></script>
+<script src="/wwk-core.js?v=b214ba35"></script>
 <script src="/wwk-search.js?v=5ecb86ab"></script>
 <script>
 (function () {
@@ -277,7 +277,8 @@
     if (adv.notForKids) verdict = 'Not really for <em>kids</em>';
     else verdict = 'Best from age <em>' + adv.minAge + '+</em>';
     var why = guideAge ? (d.cert ? "Rated " + W.esc(d.cert) + " in the US. " : "") + "The age comes from our parent guide, which covers what is in the movie." : adv.notForKids ? "Scary or heavy enough that we would not suggest it for children." :
-      "Scary is " + LV[m.scare.lvl] + " and sad is " + LV[m.sad.lvl] + (d.cert ? ", rated " + W.esc(d.cert) + " in the US" : "") + ".";
+      "Scary is " + LV[m.scare.lvl] + " and sad is " + LV[m.sad.lvl] + (d.cert ? ", rated " + W.esc(d.cert) + " in the US" : "") + "." +
+      (adv.unrated ? " We found no US age rating for it, so treat this as a rough guess and preview it first." : /^PG-13$/i.test(d.cert || "") ? " PG-13 means some material may be inappropriate for children under 13." : "");
     var a = d.all || { stream: [], free: [], ads: [], rent: [], buy: [] };
     var anyWatch = a.stream.length || a.free.length || a.ads.length || a.rent.length || a.buy.length;
     var themes = W.themeChips(d.keywords);

@@ -198,13 +198,19 @@
      Rough guide only. Base age from the scare level, bumped by heavy sadness.
      Used for the "Best from age N+" verdict; always shown with the meter's source (ours vs estimate). */
   var BASE_AGE = [3, 7, 12]; // scare Low / Medium / High
+  // Lowest age we ever suggest for a US rating, whatever the meters say. PG-13 and TV-14 follow the ratings' own wording
+  // ("may be inappropriate for children under 13" / "under 14"). The PG-level and unrated minimums give way to a full hand rating.
+  var CERT_MIN = { "PG-13": 13, "TV-14": 14 }, SOFT_MIN = { "PG": 6, "TV-PG": 8, "TV-Y7": 7, "TV-Y7-FV": 7 };
   function ageAdvice(meter, cert) {
+    var c = String(cert || "").toUpperCase(), reviewed = meter.scare.src === "ed" && meter.sad.src === "ed";
     var a = BASE_AGE[meter.scare.lvl] + (meter.sad.lvl === 2 ? 2 : meter.sad.lvl === 1 && meter.scare.lvl > 0 ? 1 : 0);
     if (/^(R|NC-17|TV-MA)$/i.test(cert || "")) a = 16; // adult ratings are never presented as kid picks
+    var known = /^(G|TV-Y|TV-G)$/.test(c) || CERT_MIN[c] || SOFT_MIN[c] || a === 16;
+    a = Math.max(a, CERT_MIN[c] || 0, reviewed ? 0 : SOFT_MIN[c] || (known ? 0 : 8));
     a = Math.min(a, 16);
     var perAge = [];
     for (var age = 3; age <= 12; age++) perAge.push({ age: age, status: age >= a ? "ok" : age >= a - 1 ? "maybe" : "wait" });
-    return { minAge: a, notForKids: a >= 14, perAge: perAge };
+    return { minAge: a, notForKids: a >= 14, perAge: perAge, unrated: !known };
   }
 
   var THEME_SKIP = /^(based on|woman director|aftercreditsstinger|duringcreditsstinger|sequel|remake|3d|imax)/i;
