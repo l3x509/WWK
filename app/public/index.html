@@ -783,6 +783,16 @@
     }
     .share-box h3 { font-family: var(--font-display); font-size: 21px; margin-bottom: 6px; }
     .share-box p { font-size: 14px; color: #c8c8de; margin-bottom: 16px; }
+    .vote-next {
+      position: fixed; left: 16px; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 141;
+      max-width: 440px; margin-left: auto; display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 18px;
+      background: #1d1d30; border: 1px solid var(--gold-border); border-radius: 16px; box-shadow: 0 6px 28px rgba(0,0,0,.55); font-size: 14px;
+    }
+    .vote-next a { margin-left: auto; color: var(--gold); font-weight: 700; white-space: nowrap; padding: 10px 0; }
+    .vote-next button, .vote-strip button { background: none; border: 0; color: #b9b9d0; font-size: 20px; line-height: 1; width: 40px; height: 40px; cursor: pointer; flex: none; }
+    .vote-strip { display: flex; align-items: center; justify-content: center; background: var(--gold-dim); border-bottom: 1px solid var(--gold-border); }
+    .vote-strip a { padding: 12px 6px 12px 16px; color: var(--text); font-size: 15px; font-weight: 600; text-decoration: none; }
+    .vote-next.hidden, .vote-strip.hidden { display: none; }
     .share-float {
       position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 140;
       box-shadow: 0 6px 28px rgba(0,0,0,.55);
@@ -1000,6 +1010,7 @@
     <a href="/blog" class="nav-blog-link">Movie Blog</a>
   </div>
 </nav>
+<div class="vote-strip hidden" id="vote-strip"><a id="vote-strip-link" href="/list"></a><button type="button" id="vote-strip-close" aria-label="Dismiss">×</button></div>
 
 <!-- ── HERO ─────────────────────────────────────────────────────────────────── -->
 <section class="hero">
@@ -1189,7 +1200,7 @@
     <div class="results-header">
       <h2>Your picks</h2>
       <span class="results-meta" id="results-meta"></span>
-      <button type="button" class="share-cta" id="share-main" data-share="top"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span class="share-label" aria-live="polite">Share these picks</span></button>
+      <button type="button" class="share-cta" id="share-main" data-share="top"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span class="share-label" aria-live="polite">Share for a vote</span></button>
     </div>
     <div class="card-grid" id="card-grid"></div>
     <!-- Read More button (replaces infinite scroll) -->
@@ -1201,9 +1212,9 @@
     </div>
     <div class="scroll-end hidden" id="scroll-end">✦ You've seen everything ✦</div>
     <div class="share-box" id="share-box">
-      <h3>Choosing with someone?</h3>
-      <p id="share-box-text">Send these picks to your partner, a grandparent or the sitter.</p>
-      <button type="button" class="share-cta" data-share="bottom"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span class="share-label" aria-live="polite">Share these picks</span></button>
+      <h3 id="share-box-title">Let the other parent vote</h3>
+      <p id="share-box-text"></p>
+      <button type="button" class="share-cta" data-share="bottom"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span class="share-label" aria-live="polite">Share for a vote</span></button>
     </div>
   </div>
 
@@ -1328,7 +1339,8 @@
 </div>
 
 <!-- ── STICKY CTA (mobile-friendly shortcut once the main CTA scrolls out of view) ── -->
-<button type="button" class="share-cta share-float" id="share-float" data-share="float"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span class="share-label" aria-live="polite">Share these picks</span></button>
+<button type="button" class="share-cta share-float" id="share-float" data-share="float"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span class="share-label" aria-live="polite">Share for a vote</span></button>
+<div class="vote-next hidden" id="vote-next" role="status"><span>Add your own votes so you can match.</span><a id="vote-next-link" href="/list">Vote now</a><button type="button" id="vote-next-close" aria-label="Dismiss">×</button></div>
 <div class="sticky-cta" id="sticky-cta">
   <button class="cta-btn sticky-cta-btn" id="sticky-search-btn">🍿 Find what to watch</button>
 </div>
@@ -2158,6 +2170,7 @@ function renderResults() {
   });
   grid.appendChild(frag);
   state.shown = nextShown;
+  updateShareText();
 
   // Bind save buttons on new cards
   grid.querySelectorAll(".save-btn:not([data-bound])").forEach(btn => {
@@ -2166,6 +2179,7 @@ function renderResults() {
       const id   = btn.dataset.cardId;
       const item = state.results.find(x => `${x._t}-${x.id}` === id);
       if (item) toggleSave(item);
+      updateShareText();
       const nowSaved = isSaved(id);
       btn.classList.toggle("saved", nowSaved);
       btn.textContent = nowSaved ? "🔖" : "🏷️";
@@ -2353,10 +2367,16 @@ document.addEventListener("keydown", e => {
 });
 
 // ─── SOCIAL SHARE ─────────────────────────────────────────────────────────────
+// Sharing sends the exact titles to /list, where each parent taps Yes or No and sends it back.
+// Bookmarked titles from these results are used when there are at least two; otherwise the top 10.
+const VOTE_PICKS = 10;
+function votePicks() {
+  const shown = state.results.slice(0, state.shown || VOTE_PICKS);
+  const marked = shown.filter(x => isSaved(`${x._t}-${x.id}`));
+  return { marked: marked.length > 1, items: (marked.length > 1 ? marked.slice(0, WWK.MAX_ITEMS) : shown.slice(0, VOTE_PICKS)) };
+}
 function getShareUrl() {
-  const url = stateToUrl();
-  history.replaceState(null, "", url);
-  return url;
+  return WWK.buildListUrl(location.origin, votePicks().items.map(x => ({ token: (x._t === "movie" ? "m" : "t") + x.id })), "", {});
 }
 
 // In "Surprise me" mode one title is on screen, so share that title, not the whole search.
@@ -2364,28 +2384,62 @@ let spotlightItem = null;
 function setShareMode(item) {
   spotlightItem = item || null;
   document.querySelectorAll("[data-share] .share-label").forEach(l => { l.textContent = shareLabel(); });
+  updateShareText();
+}
+function updateShareText() {
+  const v = votePicks();
+  document.getElementById("share-box-title").textContent = spotlightItem ? "Choosing with someone?" : "Let the other parent vote";
   document.getElementById("share-box-text").textContent = spotlightItem
     ? "Send this pick to your partner, a grandparent or the sitter."
-    : "Send these picks to your partner, a grandparent or the sitter.";
+    : `Send ${v.marked ? `your ${v.items.length} bookmarked picks` : v.items.length > 1 ? `the top ${v.items.length} picks` : "this pick"}. They tap 👍 or 👎 and send it back, and you both see what you agree on.` +
+      (v.marked ? "" : " Bookmark two or more to choose which ones to send.");
 }
-function shareLabel() { return spotlightItem ? "Share this pick" : "Share these picks"; }
+function shareLabel() { return spotlightItem ? "Share this pick" : "Share for a vote"; }
 
 document.querySelectorAll("[data-share]").forEach(btn => btn.addEventListener("click", async () => {
   const one = spotlightItem;
   const url = one ? `${location.origin}/title?id=${one._t === "movie" ? "m" : "t"}${one.id}` : getShareUrl();
   const text = one ? `How about "${one.title || one.name}" for movie night? 🍿`
-                   : "Found some great family movie picks on WatchWithKids! 🍿";
+                   : "Help me pick for movie night 🍿 Tap 👍 or 👎 and send it back:";
   track("share_used", { method: navigator.share ? "native" : "clipboard", placement: btn.dataset.share, kind: one ? "title" : "picks" });
   if (navigator.share) {
-    navigator.share({ title: one ? (one.title || one.name) : "WatchWithKids picks", text, url }).catch(() => {}); // cancelled: nothing to do
+    navigator.share({ title: one ? (one.title || one.name) : "Movie night vote", text, url })
+      .then(() => { if (!one) offerOwnVote(url); }).catch(() => {}); // cancelled: nothing to do
     return;
   }
   try { await navigator.clipboard.writeText(url); }
   catch { window.prompt("Copy this link", url); return; }
+  if (!one) offerOwnVote(url);
   const label = btn.querySelector(".share-label");
   label.textContent = "Link copied"; btn.classList.add("copied");
   clearTimeout(btn._t); btn._t = setTimeout(() => { label.textContent = shareLabel(); btn.classList.remove("copied"); }, 2500);
 }));
+
+// After sending, invite the sender to vote too: a match needs both parents.
+function offerOwnVote(url) {
+  const n = document.getElementById("vote-next");
+  document.getElementById("vote-next-link").href = url.replace(location.origin, "");
+  n.classList.remove("hidden");
+  clearTimeout(n._t); n._t = setTimeout(() => n.classList.add("hidden"), 15000);
+}
+document.getElementById("vote-next-link").addEventListener("click", () => track("own_vote_opened", {}));
+document.getElementById("vote-next-close").addEventListener("click", () => document.getElementById("vote-next").classList.add("hidden"));
+
+// Coming back to the homepage with a recent vote: offer the way back to it.
+(function voteStrip() {
+  let last = null;
+  try { last = Object.values(JSON.parse(localStorage.getItem("wwk_lists") || "{}")).sort((a, b) => b.t - a.t)[0]; } catch {}
+  if (!last || Date.now() - last.t > 3 * 864e5 || !/^\/list\?/.test(last.url || "")) return;
+  const strip = document.getElementById("vote-strip"), link = document.getElementById("vote-strip-link");
+  link.href = last.url;
+  link.textContent = last.done < last.total ? `🗳️ Your movie vote: ${last.done} of ${last.total} done. Keep going →` : "🗳️ Your movie night vote is ready. Open it →";
+  strip.classList.remove("hidden");
+  link.addEventListener("click", () => track("vote_strip_clicked", {}));
+  document.getElementById("vote-strip-close").addEventListener("click", () => {
+    strip.classList.add("hidden");
+    try { const l = JSON.parse(localStorage.getItem("wwk_lists")); Object.values(l).forEach(x => { x.t = Math.min(x.t, Date.now() - 4 * 864e5); }); localStorage.setItem("wwk_lists", JSON.stringify(l)); } catch {}
+  });
+})();
 
 // ─── EMAIL FORM ───────────────────────────────────────────────────────────────
 const emailForm = document.getElementById("email-form");

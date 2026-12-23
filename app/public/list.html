@@ -5,10 +5,12 @@
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
+    gtag('set', { page_location: location.origin + location.pathname });
     gtag('js', new Date());
-    gtag('config', 'G-N9CE5JXXW3');
+    gtag('config', 'G-N9CE5JXXW3', { page_location: location.origin + location.pathname }); // the full link holds voters' names, so keep it out of Analytics
   </script>
   <meta charset="UTF-8"/>
+  <meta name="referrer" content="strict-origin"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Movie night shortlist — WatchWithKids</title>
   <meta name="description" content="A shared movie night shortlist on WatchWithKids. Vote yes or no on each pick and see what you both agree on."/>
@@ -31,10 +33,10 @@
     a{color:inherit}
     nav{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border)}
     .logo{font-family:var(--font-display);font-weight:900;font-size:20px;text-decoration:none}.logo em{color:var(--gold);font-style:normal}
-    .wrap{max-width:940px;margin:0 auto;padding:28px 16px 80px}
+    .wrap{max-width:940px;margin:0 auto;padding:28px 16px 130px}
     h1{font-family:var(--font-display);font-size:clamp(26px,5vw,38px);line-height:1.15;margin-bottom:6px}
     .sub{color:#b9b9d0;font-size:15px;margin-bottom:20px}
-    .bar{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+    .bar{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:20px 0 12px}
     .field{display:flex;flex-direction:column;gap:4px;flex:1 1 150px}
     .field label{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#9696b0}
     .field input{background:var(--bg);border:1px solid #2a2a3a;color:var(--text);border-radius:8px;padding:9px 10px;font:inherit;font-size:15px}
@@ -65,7 +67,8 @@
     .where a img{width:14px;height:14px;border-radius:3px}
     .where a:hover{border-color:var(--gold-border);color:var(--gold)}
     .votes{display:flex;gap:6px;margin-top:auto;padding-top:6px}
-    .vote{flex:1;background:transparent;border:1px solid #2a2a3a;color:var(--text);border-radius:10px;padding:9px 0;font-size:18px;cursor:pointer}
+    .vote{flex:1;background:transparent;border:1px solid #2a2a3a;color:var(--text);border-radius:10px;min-height:46px;padding:0 4px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+    .vote:hover{border-color:#6a6a86}
     .vote[aria-pressed="true"].yes{background:#6aaa6a33;border-color:#6aaa6a}
     .vote[aria-pressed="true"].no{background:#e0624a33;border-color:#e0624a}
     .vote:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -73,8 +76,15 @@
     .others{font-family:var(--font-mono);font-size:11px;color:#b9b9d0;display:flex;gap:8px;flex-wrap:wrap}
     .empty{text-align:center;padding:60px 16px;color:#b9b9d0}
     .empty a{color:var(--gold)}
-    .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1d30;border:1px solid var(--gold-border);color:var(--text);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+    .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1d1d30;border:1px solid var(--gold-border);color:var(--text);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
     .toast.show{opacity:1}
+    .sendbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#10101ef5;border-top:1px solid var(--gold-border);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+    .sendbar>div{max-width:908px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .sendbar p{font-size:14px;line-height:1.35;color:#d8d8ea}
+    .sendbar .btn{border-radius:100px;min-height:46px;padding:0 22px;font-size:15px;font-weight:700;flex:none}
+    .result{background:#6aaa6a1f;border:1px solid #6aaa6a88;border-radius:14px;padding:18px;margin-bottom:16px}
+    .result h2{font-family:var(--font-display);font-size:22px;margin-bottom:10px}
+    .result a{display:inline-block;margin:0 8px 8px 0;padding:9px 14px;border-radius:100px;background:#6aaa6a;color:#08140a;font-weight:600;font-size:14px;text-decoration:none}
     .hidden{display:none!important}
     @media (max-width:560px){
       .grid{grid-template-columns:1fr;gap:10px}
@@ -91,19 +101,19 @@
 <nav><a class="logo" href="/">WatchWith<em>Kids</em></a><a href="/" style="font-size:14px;color:#b9b9d0">← Find more movies</a></nav>
 <main class="wrap">
   <h1 id="h1">Movie night shortlist</h1>
-  <p class="sub" id="sub">Vote 👍 or 👎 on each pick. Share the link and see what you both say yes to.</p>
+  <p class="sub" id="sub">Tap Yes or No on each pick, then send it to the other parent. You'll both see what you agree on.</p>
 
   <div id="app" class="hidden">
+    <p class="summary" id="summary" aria-live="polite"></p>
+    <div class="result hidden" id="result"></div>
+    <div class="grid" id="grid"></div>
     <div class="bar">
-      <div class="field"><label for="myName">Your name</label><input id="myName" maxlength="16" autocomplete="given-name" placeholder="e.g. Sam"/></div>
+      <div class="field"><label for="myName">Your name (optional)</label><input id="myName" maxlength="16" autocomplete="given-name" placeholder="e.g. Sam"/></div>
       <div class="field"><label for="listName">List name (optional)</label><input id="listName" maxlength="40" placeholder="Friday movie night"/></div>
-      <button class="btn" id="shareBtn">🔗 Share with co-parent</button>
       <button class="btn ghost" id="pickBtn">🎲 Tonight's pick</button>
       <button class="btn ghost" id="saveAllBtn">🔖 Save all</button>
     </div>
-    <p class="tip">No account needed. Your votes live inside the link. After you vote, share the link again and they will see your picks.</p>
-    <p class="summary" id="summary" aria-live="polite"></p>
-    <div class="grid" id="grid"></div>
+    <p class="tip">No account needed. Votes travel inside the link, so send it again after you vote.</p>
     <p class="note">Scary and Sad meters marked “est.” are estimates from age rating, genre and themes. Streaming availability is US and can change. Not affiliated with any streaming service.</p>
   </div>
 
@@ -113,6 +123,7 @@
     <p><a href="/">Find something to watch</a>, tap the bookmark on titles you like, then choose “Share with co-parent”.</p>
   </div>
 </main>
+<div class="sendbar hidden" id="sendbar"><div><p id="progress" aria-live="polite"></p><button class="btn" id="shareBtn"></button></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="/wwk-core.js"></script>
@@ -129,19 +140,45 @@
   var items = parsed.items;
   if (!items.length) { document.getElementById("empty").classList.remove("hidden"); return; }
   document.getElementById("app").classList.remove("hidden");
+  document.getElementById("sendbar").classList.remove("hidden");
 
   var voters = parsed.voters;                   // name -> codes
-  var myName = W.cleanName(store("wwk_name") || "");
+  // This device remembers its own votes per list, so votes made after sending the link
+  // are still here when the other parent's reply comes back.
+  var lists = {};
+  try { lists = JSON.parse(store("wwk_lists") || "{}") || {}; } catch (e) {}
+  function listKey() { return items.map(function (x) { return x.token; }).sort().join(","); }
+  var key = listKey(), saved0 = lists[key];
+  var sent = !!(saved0 && saved0.sent);
+  var realName = W.cleanName(store("wwk_name") || "");
+  var myName = (saved0 && W.cleanName(saved0.name)) || realName;
+  function freeName() { var n = 1; while (voters["Parent " + n]) n++; return "Parent " + n; }
+  if (saved0 && saved0.votes) {
+    var local = items.map(function (x) { var v = saved0.votes[x.token]; return v === "u" || v === "d" ? v : "-"; }).join("");
+    if (!/^-*$/.test(local)) {
+      // Same name, different votes, and ours never left this device: that is the other parent, not us.
+      if (voters[myName] && voters[myName] !== local && !sent) myName = freeName();
+      voters[myName] = local;
+    }
+  }
+  function remember() {
+    var votes = {}, c = codes(), done = 0;
+    items.forEach(function (x, i) { if (c[i] !== "-") { votes[x.token] = c[i]; done++; } });
+    delete lists[key]; key = listKey();
+    lists[key] = { name: myName, votes: votes, sent: sent, done: done, total: items.length, t: Date.now(), url: currentUrl().replace(location.origin, "") };
+    Object.keys(lists).sort(function (a, b) { return lists[b].t - lists[a].t; }).slice(8).forEach(function (k) { delete lists[k]; });
+    store("wwk_lists", JSON.stringify(lists));
+  }
   var details = {};                              // token -> parsed details
   var meters = { titles: {} };
   var pickToken = null;
 
   var $ = function (id) { return document.getElementById(id); };
   var nameIn = $("myName"), listIn = $("listName");
-  nameIn.value = myName; listIn.value = parsed.name;
+  nameIn.value = realName; listIn.value = parsed.name;
   if (parsed.name) { $("h1").textContent = parsed.name; document.title = parsed.name + " — WatchWithKids"; }
   var others = Object.keys(voters).filter(function (n) { return n !== myName; });
-  if (others.length) $("sub").textContent = others.join(" and ") + (others.length > 1 ? " have" : " has") + " voted. Add your votes, then share it back.";
+  if (others.length) $("sub").textContent = others.join(" and ") + (others.length > 1 ? " have" : " has") + " voted. Tap Yes or No on each pick, then send it back.";
 
   function codes() {
     var c = voters[myName] || "";
@@ -149,21 +186,25 @@
     return c;
   }
   function setVote(idx, ch) {
-    if (!myName) { nameIn.focus(); toast("Add your name first so they know who voted"); return; }
+    if (!myName) myName = freeName();
     var c = codes().split("");
     c[idx] = c[idx] === ch ? "-" : ch;
     var s = c.join("");
     if (/^-*$/.test(s)) delete voters[myName]; else voters[myName] = s;
     track("list_vote", { vote: c[idx] === "-" ? "clear" : c[idx] === "u" ? "yes" : "no" });
-    syncUrl(); render();
+    remember(); syncUrl(); render();
+    var again = document.querySelector('.vote[data-i="' + idx + '"][data-v="' + ch + '"]');
+    if (again) again.focus({ preventScroll: true }); // render() rebuilt the button
   }
   function currentUrl() { return W.buildListUrl(location.origin, items, listIn.value, voters); }
   function syncUrl() { try { history.replaceState(null, "", currentUrl().replace(location.origin, "")); } catch (e) {} }
 
   nameIn.addEventListener("change", function () {
     var nn = W.cleanName(nameIn.value); nameIn.value = nn;
-    if (myName && voters[myName] && nn && nn !== myName) { voters[nn] = voters[myName]; delete voters[myName]; }
-    myName = nn; store("wwk_name", nn); syncUrl(); render();
+    if (nn && nn !== myName && voters[nn]) { nameIn.value = realName; toast(nn + " has already voted. Use a different name."); return; }
+    var next = nn || (voters[myName] ? freeName() : "");
+    if (myName && voters[myName] && next !== myName) { voters[next] = voters[myName]; delete voters[myName]; }
+    myName = next; realName = nn; store("wwk_name", nn); remember(); syncUrl(); render();
   });
   listIn.addEventListener("change", function () { var n = W.cleanName(listIn.value, 40); listIn.value = n; $("h1").textContent = n || "Movie night shortlist"; syncUrl(); });
 
@@ -171,9 +212,10 @@
   function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, 2600); }
 
   $("shareBtn").addEventListener("click", function () {
-    if (!myName) { nameIn.focus(); toast("Add your name first so they know it's from you"); return; }
-    var url = currentUrl();
-    var text = (listIn.value ? listIn.value + ": " : "") + "Here's our movie night shortlist. Vote 👍 or 👎:";
+    var url = currentUrl(), replying = Object.keys(voters).some(function (n) { return n !== myName; });
+    var text = (listIn.value ? listIn.value + ": " : "") + (replying ? "I voted! See which movies we both said yes to:" : "Help me pick for movie night. Tap 👍 or 👎 and send it back:");
+    if (voters[myName]) sent = true;
+    remember();
     if (navigator.share) {
       navigator.share({ title: "Movie night shortlist", text: text, url: url }).then(function () { track("list_shared", { method: "share_sheet", items: items.length, voters: Object.keys(voters).length }); }).catch(function () {});
     } else if (navigator.clipboard) {
@@ -198,7 +240,7 @@
   $("pickBtn").addEventListener("click", function () {
     var t = W.tally(items, voters);
     var pool = t.filter(function (x) { return x.match; });
-    var how = "everyone said yes";
+    var how = Object.keys(voters).length > 1 ? "everyone said yes" : "got a yes";
     if (!pool.length) { pool = t.filter(function (x) { return x.no === 0; }); how = "nobody said no"; }
     if (!pool.length) { toast("Everything got a 👎. Time to add more picks!"); return; }
     var chosen = pool[Math.floor(Math.random() * pool.length)];
@@ -227,14 +269,21 @@
   function render() {
     var t = W.tally(items, voters);
     var names = Object.keys(voters);
-    var matches = t.filter(function (x) { return x.match; }).length;
+    var both = names.length > 1; // one voter alone is not an agreement
+    var matched = both ? t.filter(function (x) { return x.match; }) : [], matches = matched.length;
     $("summary").innerHTML = names.length
-      ? (matches ? "<b>" + matches + " pick" + (matches > 1 ? "s" : "") + " everyone said yes to</b> · " : "") + names.length + " voter" + (names.length > 1 ? "s" : "") + ": " + names.map(esc).join(", ")
+      ? "Voted so far: " + names.map(function (n) { return esc(n) + (n === myName ? " (you)" : ""); }).join(", ")
       : "No votes yet.";
-    var mine = codes();
+    var mine = codes(), done = mine.replace(/-/g, "").length, left = items.length - done;
+    var replying = names.some(function (n) { return n !== myName; });
+    $("result").classList.toggle("hidden", !matches);
+    $("result").innerHTML = matches ? "<h2>🎉 " + (names.length === 2 && voters[myName] ? "You both" : "Everyone") + " said yes to " + matches + "</h2>" + matched.map(function (x) {
+      var d = details[x.token]; return '<a href="#' + esc(x.token) + '">' + esc(d ? d.title : "Loading…") + "</a>"; }).join("") : "";
+    $("progress").textContent = !done ? "Tap Yes or No on each pick" : left ? done + " of " + items.length + " voted" : "All " + items.length + " voted" + (matches || !both ? "" : ". No match yet");
+    $("shareBtn").textContent = replying && done ? "Send my votes back" : done ? "Send my votes" : "Send for a vote";
     $("grid").innerHTML = items.map(function (it, idx) {
       var d = details[it.token], tl = t[idx], c = mine[idx];
-      var cls = "item" + (tl.match ? " match" : "") + (tl.no > 0 ? " veto" : "") + (pickToken === it.token ? " pick" : "");
+      var cls = "item" + (both && tl.match ? " match" : "") + (both && tl.no > 0 ? " veto" : "") + (pickToken === it.token ? " pick" : "");
       var title = d ? d.title : "Loading…";
       var poster = d && d.poster ? '<img src="' + esc(IMG + d.poster) + '" alt="' + esc(title) + '" loading="lazy"/>' : '<div class="ph">' + (it.type === "movie" ? "🎬" : "📺") + "</div>";
       var meterHtml = "", meta = "";
@@ -248,14 +297,14 @@
         var ch = (voters[n] || "")[idx];
         return "<span>" + esc(n) + " " + (ch === "u" ? "👍" : ch === "d" ? "👎" : "·") + "</span>";
       }).join("");
-      return '<div class="' + cls + '" data-token="' + esc(it.token) + '">' +
-        '<div class="poster">' + poster + (tl.match ? '<span class="ribbon">EVERYONE SAID YES</span>' : "") + "</div>" +
+      return '<div class="' + cls + '" id="' + esc(it.token) + '" style="scroll-margin-top:16px" data-token="' + esc(it.token) + '">' +
+        '<div class="poster">' + poster + (both && tl.match ? '<span class="ribbon">EVERYONE SAID YES</span>' : "") + "</div>" +
         '<div class="body"><div class="title">' + esc(title) + "</div>" +
         '<div class="meta">' + meta + "</div>" + meterHtml +
         '<div class="where">' + whereHtml(d) + "</div>" +
         (others ? '<div class="others">' + others + "</div>" : "") +
-        '<div class="votes"><button class="vote yes" aria-label="Yes, watch ' + esc(title) + '" aria-pressed="' + (c === "u") + '" data-i="' + idx + '" data-v="u">👍</button>' +
-        '<button class="vote no" aria-label="No, skip ' + esc(title) + '" aria-pressed="' + (c === "d") + '" data-i="' + idx + '" data-v="d">👎</button></div>' +
+        '<div class="votes"><button class="vote yes" aria-label="Yes, watch ' + esc(title) + '" aria-pressed="' + (c === "u") + '" data-i="' + idx + '" data-v="u">👍 Yes</button>' +
+        '<button class="vote no" aria-label="No, skip ' + esc(title) + '" aria-pressed="' + (c === "d") + '" data-i="' + idx + '" data-v="d">👎 No</button></div>' +
         '<button class="rm" data-rm="' + idx + '">remove from list</button></div></div>';
     }).join("");
   }
@@ -267,11 +316,12 @@
       var i = Number(r.dataset.rm);
       items.splice(i, 1);
       Object.keys(voters).forEach(function (n) { var a = voters[n].split(""); a.splice(i, 1); var s = a.join(""); if (/^-*$/.test(s)) delete voters[n]; else voters[n] = s; });
-      if (!items.length) { location.href = "/list"; return; }
-      syncUrl(); render();
+      if (!items.length) { delete lists[key]; store("wwk_lists", JSON.stringify(lists)); location.href = "/list"; return; }
+      remember(); syncUrl(); render();
     }
   });
 
+  if (voters[myName]) syncUrl();
   render();
   track("list_opened", { items: items.length, voters: Object.keys(voters).length, shared_link: Object.keys(voters).length ? 1 : 0 });
   W.loadMeters().then(function (m) { meters = m; render(); });
