@@ -28,7 +28,7 @@ def main():
     for f in sorted(pub.glob("*.html")) + sorted((pub / "blog").glob("*.html")):
         if f.name in SKIP: continue
         s = old = f.read_text(encoding="utf-8")
-        if CSS not in s: s = s.replace("</head>", CSS + "\n</head>", 1)
+        if 'href="/wwk-core.css' not in s: s = s.replace("</head>", CSS + "\n</head>", 1)
         nav = re.search(r"<nav>.*?</nav>", s, re.S)
         if nav and "nav-find" not in nav.group(0):
             n = nav.group(0)
