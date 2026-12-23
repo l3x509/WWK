@@ -37,7 +37,8 @@ async function build(get, guides, now) {
   const list = g.filter(inWindow).sort(byPop).slice(0, MAX_GUIDED);
   list.push(...others.filter(x => usable(x) && inWindow(x) && (x.cert === "G" || x.cert === "PG") && x.runtime >= 40).sort(byPop).slice(0, MAX - list.length));
   if (list.length < MAX) list.push(...g.filter(x => !list.includes(x) && x.date < w.from).sort((a, b) => b.date.localeCompare(a.date)).slice(0, MAX - list.length));
-  return { month: w.key, items: list.map(({ token, title, poster, cert, date }) => ({ token, title, poster, cert, date, guide: linked[token] || null })) };
+  return { month: w.key, items: list.map(({ token, title, poster, cert, date }) => ({ token, title, poster, cert, date,
+    guide: linked[token] ? linked[token].slug : null, age: linked[token] ? linked[token].age : null })) };
 }
 
 // Keeps one list per month in memory. If TMDb fails, serves the previous list and tries again in an hour.
@@ -49,7 +50,7 @@ function createRecent(get, guides, clock = () => new Date()) {
     if (now.getTime() < retryAt) return good || { month: null, items: [] };
     if (!pending) pending = build(get, guides, now)
       .then(r => { if (!r.items.length) throw new Error("empty list"); good = r; })
-      .catch(e => { console.error("Recent movies:", String(e.message).replace(/api_key=[^&\s]*/g, "api_key=***")); // never log the key retryAt = now.getTime() + 36e5; })
+      .catch(e => { console.error("Recent movies:", String(e.message).replace(/api_key=[^&\s]*/g, "api_key=***")); retryAt = now.getTime() + 36e5; }) // the replace keeps the API key out of the log
       .finally(() => { pending = null; });
     await pending;
     return good || { month: null, items: [] };

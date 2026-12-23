@@ -186,7 +186,7 @@
       var soon = x.date > today() ? "Coming " + new Date(x.date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
       return '<div class="rcard"><a class="tap" href="/title?id=' + W.esc(x.token) + '" data-tok="' + W.esc(x.token) + '">' +
         '<span class="poster"><img src="https://image.tmdb.org/t/p/w342' + W.esc(x.poster) + '" alt="" loading="lazy"></span>' +
-        '<span class="t">' + W.esc(x.title) + '</span><span class="m">' + W.esc([x.cert, soon].filter(Boolean).join(" · ")) + '</span></a>' +
+        '<span class="t">' + W.esc(x.title) + '</span><span class="m">' + W.esc([x.cert, x.age ? "Ages " + x.age + "+" : "", soon].filter(Boolean).join(" · ")) + '</span></a>' +
         (x.guide ? '<a class="g" href="/blog/' + W.esc(x.guide) + '" data-guide="' + W.esc(x.guide) + '" aria-label="Read our guide to ' + W.esc(x.title) + '">Read our guide</a>' : "") + "</div>";
     }).join("");
     recentReady = true; route.empty && showEmptyState(true);
@@ -241,7 +241,7 @@
 
   // Articles on this site about this exact title: its own parent guide first, then lists that include it.
   function guideLinks(tok, d, meters, g) {
-    var names = g.names || {}, own = (g.movies || {})[W.tokenFor(tok)], ed = W.editorial(meters, d.title, d.year);
+    var names = g.names || {}, own = ((g.movies || {})[W.tokenFor(tok)] || {}).slug, ed = W.editorial(meters, d.title, d.year);
     var slugs = (own ? [own] : []).concat((ed && ed.src) || []).filter(function (s, i, a) { return names[s] && a.indexOf(s) === i; }).slice(0, 3);
     if (!slugs.length) return "";
     return '<section class="card guide-box"><h3>' + (own ? "Read our full parent guide" : "Featured in our guides") + "</h3>" +
@@ -254,7 +254,7 @@
     Promise.all([W.fetchDetails(tok.type, tok.id, true), W.loadMeters(), guidesP]).then(function (r) {
       var d = r[0], meters = r[1];
       if (!d || !d.title) { view.innerHTML = '<p class="err">We could not load that title. Try searching again.</p>'; return; }
-      render(tok, d, meters, guideLinks(tok, d, meters, r[2]));
+      render(tok, d, meters, guideLinks(tok, d, meters, r[2]), ((r[2].movies || {})[W.tokenFor(tok)] || {}).age);
     });
   }
 
@@ -266,14 +266,17 @@
     }).join("") + "</div></div>";
   }
 
-  function render(tok, d, meters, guideHtml) {
+  function render(tok, d, meters, guideHtml, guideAge) {
     var m = W.meterFor(meters, d), adv = W.ageAdvice(m, d.cert);
     var edAny = m.scare.src === "ed" || m.sad.src === "ed";
+    // A movie with its own article uses the article's age, never the automatic estimate.
+    if (guideAge) adv = { minAge: guideAge, notForKids: false, perAge: adv.perAge.map(function (x) {
+      return { age: x.age, status: x.age >= guideAge ? "ok" : x.age >= guideAge - 1 ? "maybe" : "wait" }; }) };
     var LV = ["low", "medium", "high"];
     var verdict;
     if (adv.notForKids) verdict = 'Not really for <em>kids</em>';
     else verdict = 'Best from age <em>' + adv.minAge + '+</em>';
-    var why = adv.notForKids ? "Scary or heavy enough that we would not suggest it for children." :
+    var why = guideAge ? (d.cert ? "Rated " + W.esc(d.cert) + " in the US. " : "") + "The age comes from our parent guide, which covers what is in the movie." : adv.notForKids ? "Scary or heavy enough that we would not suggest it for children." :
       "Scary is " + LV[m.scare.lvl] + " and sad is " + LV[m.sad.lvl] + (d.cert ? ", rated " + W.esc(d.cert) + " in the US" : "") + ".";
     var a = d.all || { stream: [], free: [], ads: [], rent: [], buy: [] };
     var anyWatch = a.stream.length || a.free.length || a.ads.length || a.rent.length || a.buy.length;
@@ -293,11 +296,11 @@
         '<p class="overview">' + W.esc(d.overview || "No description available.") + '</p></div></div>' +
 
       '<section class="card verdict"><h3>Is it OK for my kids?</h3><div class="big">' + verdict + '</div><p class="why">' + why + '</p>' +
-        W.meterHtml(m, true) +
+        (guideAge && !edAny ? "" : W.meterHtml(m, true)) + // don't show a guessed meter next to a researched age
         (adv.notForKids ? "" : '<div class="ages" role="list" aria-label="Suitability by age">' + adv.perAge.map(function (x) {
           return '<div class="' + x.status + '" role="listitem" title="' + (x.status === "ok" ? "Good fit" : x.status === "maybe" ? "Borderline, preview first" : "Probably too soon") + '"><b>' + x.age + '</b>' + (x.status === "ok" ? "OK" : x.status === "maybe" ? "Maybe" : "Wait") + "</div>";
         }).join("") + '</div><p class="legend"><span>OK = good fit</span><span>Maybe = preview first</span><span>Wait = probably too soon</span></p>') +
-        '<span class="src ' + (edAny ? "ed" : "est") + '">' + (edAny ? "Rated by WatchWithKids" : "Automatic estimate, not reviewed by us yet") + '</span></section>' + (guideHtml || "") +
+        '<span class="src ' + (edAny || guideAge ? "ed" : "est") + '">' + (guideAge ? "Age from our parent guide" : edAny ? "Rated by WatchWithKids" : "Automatic estimate, not reviewed by us yet") + '</span></section>' + (guideHtml || "") +
 
       '<section class="card"><h3>Where to watch (US)</h3>' +
         (anyWatch ?

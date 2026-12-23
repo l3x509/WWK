@@ -2,7 +2,8 @@
 """Copies article titles from guides.py into public/data/guides.json ("names").
 
 guides.json links movies to articles:
-  movies  TMDb id -> article slug. Add one line per new single-movie article
+  movies  TMDb id -> article slug and the starting age that article recommends. The age replaces the
+          automatic estimate on /title, so update it whenever the article's age changes. Add one line per new single-movie article
           (the id is the number in the themoviedb.org/movie/<id> address, with "m" in front).
   hide    TMDb ids (same "m123" form) that must never appear in the New movies row.
   names   filled in by this script.

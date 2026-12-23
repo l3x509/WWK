@@ -1,14 +1,41 @@
 {
   "movies": {
-    "m1003596": "avengers-doomsday-appropriate-for-kids",
-    "m1117898": "cat-in-the-hat-2026-appropriate-for-kids",
-    "m1567605": "ebenezer-christmas-carol-appropriate-for-kids",
-    "m1538497": "hexed-appropriate-for-kids",
-    "m1300968": "hunger-games-sunrise-on-the-reaping-appropriate-for-kids",
-    "m1108427": "moana-2026-appropriate-for-kids",
-    "m940009": "ray-gunn-appropriate-for-kids",
-    "m969681": "spider-man-brand-new-day-appropriate-for-kids",
-    "m1084244": "toy-story-5-appropriate-for-kids"
+    "m1003596": {
+      "slug": "avengers-doomsday-appropriate-for-kids",
+      "age": 10
+    },
+    "m1117898": {
+      "slug": "cat-in-the-hat-2026-appropriate-for-kids",
+      "age": 6
+    },
+    "m1567605": {
+      "slug": "ebenezer-christmas-carol-appropriate-for-kids",
+      "age": 12
+    },
+    "m1538497": {
+      "slug": "hexed-appropriate-for-kids",
+      "age": 8
+    },
+    "m1300968": {
+      "slug": "hunger-games-sunrise-on-the-reaping-appropriate-for-kids",
+      "age": 14
+    },
+    "m1108427": {
+      "slug": "moana-2026-appropriate-for-kids",
+      "age": 7
+    },
+    "m940009": {
+      "slug": "ray-gunn-appropriate-for-kids",
+      "age": 11
+    },
+    "m969681": {
+      "slug": "spider-man-brand-new-day-appropriate-for-kids",
+      "age": 11
+    },
+    "m1084244": {
+      "slug": "toy-story-5-appropriate-for-kids",
+      "age": 5
+    }
   },
   "hide": [],
   "names": {
