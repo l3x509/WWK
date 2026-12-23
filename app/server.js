@@ -207,6 +207,20 @@ app.get("/api/tmdb/*", rateLimit, async (req, res) => {
   }
 });
 
+// ── New movies row on /title (one list per calendar month, see recent.js) ─────
+const recentMovies = require("./recent").createRecent(async (p, params) => {
+  const q = new URLSearchParams(params), headers = { Accept: "application/json" };
+  if (IS_V4_TOKEN) headers.Authorization = `Bearer ${KEY}`; else q.set("api_key", KEY);
+  const r = await fetch(`https://api.themoviedb.org/3/${p}?${q}`, { timeout: 8000, headers });
+  if (!r.ok) throw new Error(`TMDb ${r.status} for ${p}`);
+  return r.json();
+}, require("./public/data/guides.json"));
+app.get("/api/recent", rateLimit, async (_req, res) => {
+  const list = await recentMovies();
+  res.setHeader("Cache-Control", list.items.length ? "public, max-age=3600" : "no-store");
+  res.json(list);
+});
+
 // ── Catch-all → SPA ──────────────────────────────────────────────────────────
 app.get("*", (_req, res) => {
   // Unknown URLs get a real 404 (not the homepage with a 200), so Google doesn't index soft-404s.
