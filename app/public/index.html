@@ -764,6 +764,33 @@
     }
     .share-btn:hover { border-color: var(--gold-border); color: var(--gold); }
     .share-btn.copied { border-color: #6aaa6a; color: #6aaa6a; }
+    /* Main share action: gold, and repeated after the results and as a floating button while browsing */
+    .share-cta {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      min-height: 46px; padding: 0 24px; border: 0; border-radius: 100px;
+      background: linear-gradient(135deg, #f59e0b, #f0860a); color: #0a0a14;
+      font-family: var(--font-body); font-size: 15px; font-weight: 700; white-space: nowrap;
+      cursor: pointer; transition: filter .2s;
+    }
+    .share-cta:hover { filter: brightness(1.08); }
+    .share-cta:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .share-cta.copied { background: #6aaa6a; }
+    .share-cta svg { flex: none; }
+    .results-header .share-cta { margin-left: auto; align-self: center; }
+    .share-box {
+      margin: 34px auto 0; max-width: 560px; padding: 26px 22px; text-align: center;
+      background: var(--gold-dim); border: 1px solid var(--gold-border); border-radius: 18px;
+    }
+    .share-box h3 { font-family: var(--font-display); font-size: 21px; margin-bottom: 6px; }
+    .share-box p { font-size: 14px; color: #c8c8de; margin-bottom: 16px; }
+    .share-float {
+      position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 140;
+      box-shadow: 0 6px 28px rgba(0,0,0,.55);
+      opacity: 0; visibility: hidden; transform: translateY(16px);
+      transition: opacity .2s, transform .2s, visibility .2s;
+    }
+    .share-float.visible { opacity: 1; visibility: visible; transform: none; }
+    @media (max-width: 600px) { .results-header .share-cta { width: 100%; margin: 8px 0 0; } }
 
     /* ── AFFILIATE WATCH LINK ─────────────────────────────────────────────── */
     .watch-link {
@@ -1162,9 +1189,7 @@
     <div class="results-header">
       <h2>Your picks</h2>
       <span class="results-meta" id="results-meta"></span>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <button class="share-btn" id="share-main">🔗 Share picks</button>
-      </div>
+      <button type="button" class="share-cta" id="share-main" data-share="top"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span class="share-label" aria-live="polite">Share these picks</span></button>
     </div>
     <div class="card-grid" id="card-grid"></div>
     <!-- Read More button (replaces infinite scroll) -->
@@ -1175,6 +1200,11 @@
       </button>
     </div>
     <div class="scroll-end hidden" id="scroll-end">✦ You've seen everything ✦</div>
+    <div class="share-box" id="share-box">
+      <h3>Choosing with someone?</h3>
+      <p id="share-box-text">Send these picks to your partner, a grandparent or the sitter.</p>
+      <button type="button" class="share-cta" data-share="bottom"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span class="share-label" aria-live="polite">Share these picks</span></button>
+    </div>
   </div>
 
 </div>
@@ -1185,7 +1215,7 @@
     <div class="results-header" style="margin-bottom:20px;">
       <h2>🔖 Saved picks</h2>
       <span class="results-meta" id="saved-meta"></span>
-      <button class="share-btn" id="share-saved" style="border-color:var(--gold-border);color:var(--gold);">🔗 Share with co-parent</button>
+      <button type="button" class="share-cta" id="share-saved"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share with co-parent</button>
       <button class="share-btn" id="clear-saved">✕ Clear all</button>
     </div>
     <div class="card-grid" id="saved-grid"></div>
@@ -1298,6 +1328,7 @@
 </div>
 
 <!-- ── STICKY CTA (mobile-friendly shortcut once the main CTA scrolls out of view) ── -->
+<button type="button" class="share-cta share-float" id="share-float" data-share="float"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span class="share-label" aria-live="polite">Share these picks</span></button>
 <div class="sticky-cta" id="sticky-cta">
   <button class="cta-btn sticky-cta-btn" id="sticky-search-btn">🍿 Find what to watch</button>
 </div>
@@ -2105,6 +2136,7 @@ function renderResults() {
     return;
   }
   if (surpriseMode) { renderSpotlight(); return; }
+  setShareMode(null);
   showState("results");
 
   const prevShown = state.shown;
@@ -2159,6 +2191,7 @@ function renderSpotlight() {
   document.getElementById("results-meta").textContent = "One random pick";
 
   const pick     = state.results[Math.floor(Math.random() * state.results.length)];
+  setShareMode(pick);
   const isMovie  = pick._t === "movie";
   const title    = esc(isMovie ? pick.title : pick.name);
   const overview = esc(pick.overview || "No description available.");
@@ -2326,25 +2359,33 @@ function getShareUrl() {
   return url;
 }
 
-const shareText = "Found some great family movie picks on WatchWithKids! 🍿";
+// In "Surprise me" mode one title is on screen, so share that title, not the whole search.
+let spotlightItem = null;
+function setShareMode(item) {
+  spotlightItem = item || null;
+  document.querySelectorAll("[data-share] .share-label").forEach(l => { l.textContent = shareLabel(); });
+  document.getElementById("share-box-text").textContent = spotlightItem
+    ? "Send this pick to your partner, a grandparent or the sitter."
+    : "Send these picks to your partner, a grandparent or the sitter.";
+}
+function shareLabel() { return spotlightItem ? "Share this pick" : "Share these picks"; }
 
-document.getElementById("share-main").addEventListener("click", () => {
-  const url = getShareUrl();
-  const btn = document.getElementById("share-main");
-  track('share_used', { method: navigator.share ? 'native' : 'clipboard' });
-  // Use native share sheet on mobile if available
+document.querySelectorAll("[data-share]").forEach(btn => btn.addEventListener("click", async () => {
+  const one = spotlightItem;
+  const url = one ? `${location.origin}/title?id=${one._t === "movie" ? "m" : "t"}${one.id}` : getShareUrl();
+  const text = one ? `How about "${one.title || one.name}" for movie night? 🍿`
+                   : "Found some great family movie picks on WatchWithKids! 🍿";
+  track("share_used", { method: navigator.share ? "native" : "clipboard", placement: btn.dataset.share, kind: one ? "title" : "picks" });
   if (navigator.share) {
-    navigator.share({ title: "WatchWithKids picks", text: shareText, url })
-      .catch(() => {}); // user cancelled — no action needed
-  } else {
-    // Fallback: copy to clipboard on desktop
-    navigator.clipboard.writeText(url).then(() => {
-      btn.textContent = "✓ Copied!";
-      btn.classList.add("copied");
-      setTimeout(() => { btn.textContent = "🔗 Share picks"; btn.classList.remove("copied"); }, 2500);
-    });
+    navigator.share({ title: one ? (one.title || one.name) : "WatchWithKids picks", text, url }).catch(() => {}); // cancelled: nothing to do
+    return;
   }
-});
+  try { await navigator.clipboard.writeText(url); }
+  catch { window.prompt("Copy this link", url); return; }
+  const label = btn.querySelector(".share-label");
+  label.textContent = "Link copied"; btn.classList.add("copied");
+  clearTimeout(btn._t); btn._t = setTimeout(() => { label.textContent = shareLabel(); btn.classList.remove("copied"); }, 2500);
+}));
 
 // ─── EMAIL FORM ───────────────────────────────────────────────────────────────
 const emailForm = document.getElementById("email-form");
@@ -2471,6 +2512,11 @@ function updateStickyCta() {
   const scrolledPastHero = heroEl ? window.scrollY > heroEl.offsetHeight - 80 : window.scrollY > 300;
   const resultsShowing = !document.getElementById("results-container").classList.contains("hidden");
   bar.classList.toggle("visible", scrolledPastHero && !resultsShowing);
+  // Floating share: only while browsing the picks, when neither of the other share buttons is on screen
+  const topBtn = document.getElementById("share-main").getBoundingClientRect();
+  const box = document.getElementById("share-box").getBoundingClientRect();
+  document.getElementById("share-float").classList.toggle("visible",
+    resultsShowing && topBtn.bottom < 58 && box.top > window.innerHeight - 40);
 }
 window.addEventListener("scroll", updateStickyCta, { passive: true });
 window.addEventListener("resize", updateStickyCta);
