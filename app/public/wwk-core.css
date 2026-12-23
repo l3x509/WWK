@@ -32,5 +32,21 @@
 .wwk-sugg li[aria-selected="true"],.wwk-sugg li:hover{background:#1d1d30}
 .wwk-sugg .sugg-empty{display:block;color:#b9b9d0;font-size:13px;cursor:default}
 .nav-check{color:#f59e0b;text-decoration:none;font-size:14px;font-weight:600}
-.nav-search{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;color:#f59e0b;border:1px solid rgba(245,158,11,.35);text-decoration:none}
-.nav-search:hover,.nav-search:focus-visible{color:#f59e0b;border-color:#f59e0b}
+/* search box with a button inside the pill */
+.wwk-searchbox.has-btn input{padding:15px 118px 15px 20px;border-color:rgba(245,158,11,.5);-webkit-appearance:none;appearance:none}
+.wwk-searchbox.has-btn input::placeholder{color:#9696b0;opacity:1}
+.wwk-searchbox.has-btn button{position:absolute;right:5px;top:5px;bottom:5px;border:0;border-radius:100px;padding:0 20px;background:#f59e0b;color:#0a0a14;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.wwk-searchbox.has-btn button:hover{filter:brightness(1.08)}
+.wwk-searchbox.has-btn button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* "Check a movie" button in the top bar of every page */
+a.nav-find.nav-find{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 15px;border:1px solid rgba(245,158,11,.55);border-radius:100px;background:rgba(245,158,11,.1);color:#f59e0b;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;letter-spacing:0;text-transform:none;text-decoration:none;white-space:nowrap}
+a.nav-find.nav-find:hover,a.nav-find.nav-find:focus-visible{background:#f59e0b;color:#0a0a14}
+.nav-find svg{flex:none}
+.nav-links,.nav-right{align-items:center}
+.nav-right{display:flex;gap:20px}
+@media(max-width:480px){
+  .nav-links{gap:14px!important}.nav-right{gap:12px}
+  .nav-right .nav-back,.nav-links a[href="/about"],.nav-links a[href="/contact"]{display:none} /* About and Contact are in the footer; the logo goes home */
+  a.nav-find.nav-find{padding:0 12px;font-size:13px}
+}
+@media(max-width:350px){.nav-find .nf-x{display:none}}

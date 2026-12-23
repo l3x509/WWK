@@ -201,8 +201,15 @@
       background: linear-gradient(160deg, #0a0a14 0%, #0f0f20 40%, #141428 100%);
       padding: 64px 24px 80px;
       text-align: center;
-      position: relative; overflow: hidden;
+      position: relative;
     }
+    /* The glow is clipped here, not on .hero, so search suggestions can drop below the hero */
+    .hero-glow-clip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .hero-check { margin-top: 30px; }
+    .hero-check label { display: block; font-size: 15px; color: #d8d8ea; }
+    .hero-check label b { color: #fff; }
+    .hero-check .wwk-searchbox { margin-top: 12px; }
+    @media (max-width: 480px) { #saved-nav-btn:not(.hidden) ~ .nav-find .nf-x { display: none; } #saved-nav-btn { font-size: 13px; padding: 6px 10px; } }
     .hero-glow {
       position: absolute; top:50%; left:50%;
       transform: translate(-50%,-60%);
@@ -961,18 +968,25 @@
     <button id="saved-nav-btn" class="share-btn hidden" style="border-color:var(--gold-border);color:var(--gold);">
       🔖 Saved <span id="saved-count-badge"></span>
     </button>
-    <a href="/title" class="nav-search" id="nav-check" aria-label="Search a movie or show" title="Search a movie or show"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
+    <a href="/title" class="nav-find" id="nav-check" aria-label="Check a movie"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Check<span class="nf-x"> a movie</span></span></a>
     <a href="/blog" class="nav-blog-link">Movie Blog</a>
   </div>
 </nav>
 
 <!-- ── HERO ─────────────────────────────────────────────────────────────────── -->
 <section class="hero">
-  <div class="hero-glow"></div>
-  <div style="position:relative;z-index:1;">
+  <div class="hero-glow-clip"><div class="hero-glow"></div></div>
+  <div style="position:relative;z-index:20;">
     <h1 class="hero-h1">Find family movies &amp; shows<br/><em>to watch with your kids</em></h1>
     <p class="hero-sub">WatchWithKids is a free movie finder for families. Set the ages, pick a mood, and get picks everyone enjoys in about 10 seconds. No sign-up.</p>
     <a href="#panel-toggle" class="hero-cta" id="hero-cta">Find something to watch</a>
+    <div class="hero-check">
+      <label for="hero-q"><b>Already have a movie in mind?</b> Check if it's OK for your kids.</label>
+      <form class="wwk-searchbox has-btn" action="/title" method="get" role="search" data-wwk-search="home">
+        <input id="hero-q" name="q" type="search" enterkeyhint="search" placeholder="Type a movie or show" maxlength="80" autocomplete="off" required>
+        <button type="submit">Check it</button>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -1288,6 +1302,7 @@
 </div>
 
 <script src="/wwk-core.js"></script>
+<script src="/wwk-search.js"></script>
 <script>
 // ─── CONFIG ──────────────────────────────────────────────────────────────────
 const API   = "/api/tmdb";

@@ -1,5 +1,7 @@
 /* Title autocomplete (combobox). Depends on wwk-core.js.
-   WWKSearch.attach(input, { onSelect(result), onSubmit(query) }) */
+   WWKSearch.attach(input, { onSelect(result), onSubmit(query) })
+   Any <form data-wwk-search="where"> is wired automatically and opens /title.
+   Without JavaScript the form still works as a plain GET to /title?q=. */
 (function (root) {
   "use strict";
   var W = root.WWK;
@@ -40,14 +42,26 @@
       }
       box.hidden = false; input.setAttribute("aria-expanded", "true"); active = -1;
     }
+    function submit() {
+      var q = input.value.trim();
+      if (q.length < 2) { input.focus(); return; }
+      close(); clearTimeout(timer); seq++; // drop any suggestion request still in flight
+      if (opts.onSubmit) opts.onSubmit(q);
+    }
+    function searching() {
+      items = []; active = -1; input.removeAttribute("aria-activedescendant");
+      box.innerHTML = '<li class="sugg-empty" role="option" aria-disabled="true">Searching…</li>';
+      box.hidden = false; input.setAttribute("aria-expanded", "true");
+    }
     function choose(i) { var r = items[i]; if (r) { close(); opts.onSelect && opts.onSelect(r); } }
 
     input.addEventListener("input", function () {
       clearTimeout(timer);
       var q = input.value.trim();
-      if (q.length < 2) { close(); return; }
+      if (q.length < 2) { seq++; items = []; close(); return; }
       timer = setTimeout(function () {
         var my = ++seq;
+        if (box.hidden) searching();
         W.searchTitles(q).then(function (list) { if (my === seq && document.activeElement === input) render(list, q); });
       }, 250);
     });
@@ -58,11 +72,31 @@
       else if (e.key === "Enter") {
         e.preventDefault();
         if (active >= 0) choose(active);
-        else { var q = input.value.trim(); if (q.length >= 2) { close(); clearTimeout(timer); opts.onSubmit && opts.onSubmit(q); } }
+        else submit();
       }
     });
+    // Coming back to the box shows the last suggestions again
+    input.addEventListener("focus", function () {
+      if (box.hidden && items.length && input.value.trim().length >= 2) { box.hidden = false; input.setAttribute("aria-expanded", "true"); }
+    });
+    if (input.form) input.form.addEventListener("submit", function (e) { e.preventDefault(); submit(); });
     input.addEventListener("blur", function () { setTimeout(close, 120); });
     return { close: close };
   }
+  function autoWire() {
+    document.querySelectorAll("form[data-wwk-search]").forEach(function (f) {
+      var input = f.querySelector("input[name=q]");
+      if (!input) return;
+      function done(kind, qs) {
+        try { if (typeof gtag === "function") gtag("event", f.getAttribute("data-event") || "title_search", { source: kind, from: f.getAttribute("data-wwk-search"), page: location.pathname }); } catch (e) {}
+        location.href = "/title" + qs;
+      }
+      attach(input, {
+        onSelect: function (r) { done("suggest", "?id=" + W.tokenFor(r)); },
+        onSubmit: function (q) { done("submit", "?q=" + encodeURIComponent(q)); }
+      });
+    });
+  }
   root.WWKSearch = { attach: attach };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", autoWire); else autoWire();
 })(window);

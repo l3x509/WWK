@@ -34,6 +34,9 @@
     h1{font-family:var(--font-display);font-size:clamp(26px,5vw,38px);line-height:1.15;margin-bottom:6px;text-align:center}
     .sub{color:#b9b9d0;font-size:15px;text-align:center}
     .wwk-searchbox{margin-bottom:26px}
+    .tries{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:-10px 0 28px;font-size:14px;color:#9696b0}
+    .tries a{border:1px solid #2a2a3a;border-radius:100px;padding:8px 14px;color:#d8d8ea;text-decoration:none}
+    .tries a:hover,.tries a:focus-visible{border-color:var(--gold);color:var(--gold)}
     .muted{color:#9696b0;font-size:13px}
     .hero{display:grid;grid-template-columns:150px 1fr;gap:20px;margin-bottom:18px}
     .hero .poster{aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:#0c0c18;display:grid;place-items:center;font-size:40px}
@@ -104,8 +107,18 @@
 <main class="wrap">
   <h1>Is it OK for my kids?</h1>
   <p class="sub">Search any movie or show for its scary and sad level, a suggested starting age and where to stream it.</p>
-  <div class="wwk-searchbox" style="margin-top:18px">
-    <input id="q" type="search" placeholder="Try “Coco”, “Stranger Things”, “Frozen”…" aria-label="Search a movie or TV show" maxlength="80">
+  <form class="wwk-searchbox has-btn" style="margin-top:18px" action="/title" method="get" role="search">
+    <input id="q" name="q" type="search" enterkeyhint="search" placeholder="Type a movie or show" aria-label="Search a movie or TV show" maxlength="80" autocomplete="off" required>
+    <button type="submit">Check it</button>
+  </form>
+  <div class="tries" id="tries">
+    <span>Try one:</span>
+    <a href="/title?q=Home%20Alone" data-y="1990">Home Alone</a>
+    <a href="/title?q=Elf" data-y="2003">Elf</a>
+    <a href="/title?q=Coco" data-y="2017">Coco</a>
+    <a href="/title?q=Inside%20Out%202" data-y="2024">Inside Out 2</a>
+    <a href="/title?q=Moana%202" data-y="2024">Moana 2</a>
+    <a href="/title?q=Stranger%20Things" data-y="2016">Stranger Things</a>
   </div>
   <div id="view" aria-live="polite"></div>
 
@@ -122,13 +135,24 @@
 <script src="/wwk-search.js"></script>
 <script>
 (function () {
-  var W = window.WWK, view = document.getElementById("view"), input = document.getElementById("q");
+  var W = window.WWK, view = document.getElementById("view"), input = document.getElementById("q"), tries = document.getElementById("tries");
   function track(n, p) { try { if (typeof gtag === "function") gtag("event", n, p || {}); } catch (e) {} }
   var $ = function (s) { return view.querySelector(s); };
 
   WWKSearch.attach(input, {
     onSelect: function (r) { track("title_search", { source: "suggest" }); go("?id=" + W.tokenFor(r)); },
     onSubmit: function (q) { track("title_search", { source: "submit" }); go("?q=" + encodeURIComponent(q)); }
+  });
+  // Example chips open the exact title in one tap; if the lookup misses, they fall back to the results list.
+  tries.addEventListener("click", function (e) {
+    var a = e.target.closest("a");
+    if (!a || e.metaKey || e.ctrlKey) return;
+    e.preventDefault(); track("title_search", { source: "example" });
+    var name = a.textContent, year = Number(a.dataset.y);
+    W.searchTitles(name).then(function (list) {
+      var hit = list.filter(function (r) { return r.title.toLowerCase() === name.toLowerCase() && Number(r.year) === year; })[0];
+      go(hit ? "?id=" + W.tokenFor(hit) : "?q=" + encodeURIComponent(name));
+    });
   });
   function go(qs) { history.pushState({}, "", "/title" + qs); route(); window.scrollTo(0, 0); }
   window.addEventListener("popstate", route);
@@ -147,9 +171,11 @@
     var p = new URLSearchParams(location.search);
     var tok = W.parseToken(p.get("id")), q = (p.get("q") || "").trim().slice(0, 80);
     document.getElementById("how").style.display = "";
+    tries.style.display = tok || q.length >= 2 ? "none" : "";
     if (tok) { noindex(); return showTitle(tok); }
     if (q.length >= 2) { noindex(); input.value = q; return showResults(q); }
-    view.innerHTML = ""; setMeta("Is it OK for my kids? Check any movie or show — WatchWithKids");
+    view.innerHTML = ""; input.value = ""; setMeta("Is it OK for my kids? Check any movie or show — WatchWithKids");
+    input.focus({ preventScroll: true });
   }
 
   function showResults(q) {

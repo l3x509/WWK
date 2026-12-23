@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""Puts the "Check a movie" button (links to /title) in the top bar of every article and info page.
+
+Usage (from app/):   python3 tools/add_nav_search.py
+Also makes sure the page loads /wwk-core.css, which styles the button and the search box.
+Safe to re-run: pages that already have the button are left alone. The homepage and /title are hand-built.
+"""
+import pathlib, re
+
+BTN = """<a href="/title" class="nav-find" aria-label="Check a movie"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Check<span class="nf-x"> a movie</span></span></a>"""
+CSS = '<link rel="stylesheet" href="/wwk-core.css"/>'
+SKIP = {"index.html", "title.html", "list.html", "404.html"}
+
+def main():
+    pub = pathlib.Path("public"); done = 0
+    for f in sorted(pub.glob("*.html")) + sorted((pub / "blog").glob("*.html")):
+        if f.name in SKIP: continue
+        s = old = f.read_text(encoding="utf-8")
+        if CSS not in s: s = s.replace("</head>", CSS + "\n</head>", 1)
+        nav = re.search(r"<nav>.*?</nav>", s, re.S)
+        if nav and "nav-find" not in nav.group(0):
+            n = nav.group(0)
+            if '<div class="nav-links">' in n:
+                n2 = re.sub(r"(\n?)(\s*)</div>\s*</nav>$", lambda m: "\n    " + BTN + "\n  </div>\n</nav>", n)
+            else:  # logo left, one link right
+                n2 = re.sub(r'(<a class="nav-back" href="/">[^<]*</a>)\s*</nav>$', lambda m: '<div class="nav-right">' + m.group(1) + BTN + "</div>\n</nav>", n)
+            assert n2 != n, f
+            s = s.replace(n, n2, 1)
+        if s != old: f.write_text(s, encoding="utf-8"); done += 1
+    print(f"nav search: updated {done}")
+
+if __name__ == "__main__":
+    main()
