@@ -184,6 +184,7 @@
       font-size: 22px; font-weight: 900;
       letter-spacing: -0.02em;
       color: var(--text);
+      text-decoration: none;
     }
     .nav-logo em { font-style: italic; color: var(--gold); }
     .nav-blog-link {
@@ -963,7 +964,7 @@
 
 <!-- ── NAV ──────────────────────────────────────────────────────────────────── -->
 <nav>
-  <div class="nav-logo">WatchWith<em>Kids</em></div>
+  <a class="nav-logo" href="/">WatchWith<em>Kids</em></a>
   <div style="display:flex;align-items:center;gap:14px;">
     <button id="saved-nav-btn" class="share-btn hidden" style="border-color:var(--gold-border);color:var(--gold);">
       🔖 Saved <span id="saved-count-badge"></span>
@@ -1266,7 +1267,7 @@
 
 <!-- ── FOOTER ─────────────────────────────────────────────────────────────────── -->
 <footer>
-  <p class="footer-name">🍿 <strong>WatchWithKids</strong> <span style="color:#9696b0;">— find what to watch with your kids anytime.</span></p>
+  <p class="footer-name"><a class="brand-home" href="/" aria-label="WatchWithKids home">🍿 <strong>WatchWithKids</strong></a> <span style="color:#9696b0;">— find what to watch with your kids anytime.</span></p>
   <div class="footer-links">
     <a href="/blog">Movie Blog</a>
     <span>·</span>
