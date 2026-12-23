@@ -1,0 +1,11 @@
+const assert = require("assert"), fs = require("fs"), path = require("path"), P = require("../preview");
+const html = fs.readFileSync(path.join(__dirname, "../public/title.html"), "utf8"), M = require("../public/data/meters.json"), G = require("../public/data/guides.json");
+const one = (h, k) => { const m = [...h.matchAll(new RegExp(`"${k}" content="([^"]*)"`, "g"))]; assert.strictEqual(m.length, 1, k); return m[0][1]; };
+let h = P.tags(html, { title: "Avengers: Doomsday", year: 2026, cert: "PG-13", genres: [28], keywords: [], poster: "/a.jpg" }, { type: "movie", id: "1003596" }, M, G);
+assert.strictEqual(one(h, "og:title"), "Avengers: Doomsday (2026): best from age 13+");
+assert.strictEqual(one(h, "og:url"), "https://watchwithkids.com/title?id=m1003596");
+assert(one(h, "og:image").endsWith("/w500/a.jpg")); assert(h.length > html.length - 2000 && h.includes('id="view"'));
+h = P.tags(html, { title: 'A "<b>$&', year: null, cert: "R", genres: [], keywords: [], poster: null }, { type: "movie", id: "5" }, M, G);
+assert.strictEqual(one(h, "og:title"), "A &quot;&lt;b&gt;$&amp;: not really for kids");
+assert(P.BOTS.test("facebookexternalhit/1.1") && P.BOTS.test("WhatsApp/2.2") && !P.BOTS.test("Mozilla/5.0 (Linux; Android 14) Chrome/130 Mobile Safari/537.36"));
+console.log("link preview tests ok");

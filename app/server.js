@@ -138,6 +138,18 @@ app.get("/blog/:slug", (req, res) => {
   });
 });
 
+// ── /title link previews for messaging and social apps (see preview.js) ──────
+app.get("/title", rateLimit, async (req, res, next) => {
+  const preview = require("./preview"), W = require("./public/wwk-core.js"), tok = W.parseToken(req.query.id);
+  if (!tok || !preview.BOTS.test(req.headers["user-agent"] || "")) return next();
+  try {
+    const type = tok.type === "movie" ? "movie" : "tv";
+    const raw = await tmdbGet(`${type}/${tok.id}`, { language: "en-US", append_to_response: "keywords,release_dates,content_ratings" });
+    const html = await require("fs").promises.readFile(path.join(__dirname, "public", "title.html"), "utf8");
+    res.type("html").send(preview.tags(html, W.parseDetails(tok.type, raw), tok, require("./public/data/meters.json"), guideLinks));
+  } catch { next(); } // any trouble: the normal page and its general preview
+});
+
 // ── Clean extensionless URLs (/about → public/about.html) ────────────────────
 // Lets /about, /privacy, /contact resolve to their .html files in public/.
 const fs = require("fs");
@@ -208,13 +220,15 @@ app.get("/api/tmdb/*", rateLimit, async (req, res) => {
 });
 
 // ── New movies row on /title (one list per calendar month, see recent.js) ─────
-const recentMovies = require("./recent").createRecent(async (p, params) => {
+const tmdbGet = async (p, params) => {
   const q = new URLSearchParams(params), headers = { Accept: "application/json" };
   if (IS_V4_TOKEN) headers.Authorization = `Bearer ${KEY}`; else q.set("api_key", KEY);
   const r = await fetch(`https://api.themoviedb.org/3/${p}?${q}`, { timeout: 8000, headers });
   if (!r.ok) throw new Error(`TMDb ${r.status} for ${p}`);
   return r.json();
-}, require("./public/data/guides.json"));
+};
+const guideLinks = require("./public/data/guides.json");
+const recentMovies = require("./recent").createRecent(tmdbGet, guideLinks);
 app.get("/api/recent", rateLimit, async (_req, res) => {
   const list = await recentMovies();
   res.setHeader("Cache-Control", list.items.length ? "public, max-age=3600" : "no-store");

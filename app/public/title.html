@@ -97,6 +97,9 @@
     .rcard .t{display:block;font-size:14px;font-weight:600;line-height:1.3;margin-top:8px}
     .rcard .m{display:block;font-size:12px;color:#9696b0;margin-top:2px}
     .rcard .g{display:inline-block;padding:6px 0;font-size:13px;font-weight:600;color:var(--gold)}
+    .btn.share{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin-top:16px;border-radius:100px;font-size:15px;font-weight:700}
+    .btn.share.copied{background:#6aaa6a}
+    @media(min-width:561px){.btn.share{width:auto;padding:0 26px}}
     .guide-box{border-color:var(--gold-border)}
     .guide-box a{display:block;font-weight:600;color:var(--gold);padding:5px 0;font-size:15px}
     @media(max-width:560px){.rgrid{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -16px;padding:0 16px 8px;gap:12px}.rcard{flex:0 0 132px;scroll-snap-align:start;scroll-margin-left:16px}}
@@ -301,7 +304,8 @@
         (adv.notForKids ? "" : '<div class="ages" role="list" aria-label="Suitability by age">' + adv.perAge.map(function (x) {
           return '<div class="' + x.status + '" role="listitem" title="' + (x.status === "ok" ? "Good fit" : x.status === "maybe" ? "Borderline, preview first" : "Probably too soon") + '"><b>' + x.age + '</b>' + (x.status === "ok" ? "OK" : x.status === "maybe" ? "Maybe" : "Wait") + "</div>";
         }).join("") + '</div><p class="legend"><span>OK = good fit</span><span>Maybe = preview first</span><span>Wait = probably too soon</span></p>') +
-        '<span class="src ' + (edAny || guideAge ? "ed" : "est") + '">' + (guideAge ? "Age from our parent guide" : edAny ? "Rated by WatchWithKids" : "Automatic estimate, not reviewed by us yet") + '</span></section>' + (guideHtml || "") +
+        '<span class="src ' + (edAny || guideAge ? "ed" : "est") + '">' + (guideAge ? "Age from our parent guide" : edAny ? "Rated by WatchWithKids" : "Automatic estimate, not reviewed by us yet") + '</span>' +
+        '<button type="button" class="btn share" id="share"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span aria-live="polite">Share this answer</span></button></section>' + (guideHtml || "") +
 
       '<section class="card"><h3>Where to watch (US)</h3>' +
         (anyWatch ?
@@ -340,10 +344,21 @@
         localStorage.setItem("wwk_saved", JSON.stringify(arr));
       } catch (e) { save.textContent = "Could not save"; }
     };
+    $("#share").onclick = function () {
+      var url = location.origin + "/title?id=" + W.tokenFor(tok), b = this, label = b.querySelector("span");
+      // "Best from age 13+" comes straight from the verdict on screen, so the message always matches the page
+      var text = d.title + (d.year ? " (" + d.year + ")" : "") + ": " + $(".verdict .big").textContent.toLowerCase() + ".";
+      track("title_shared", { title: d.title.slice(0, 100), method: navigator.share ? "native" : "clipboard", placement: "verdict" });
+      if (navigator.share) { navigator.share({ title: d.title, text: text, url: url }).catch(function () {}); return; } // cancelled: nothing to do
+      (navigator.clipboard ? navigator.clipboard.writeText(text + " " + url) : Promise.reject()).then(function () {
+        label.textContent = "Copied. Paste it in a message"; b.classList.add("copied");
+        clearTimeout(b._t); b._t = setTimeout(function () { label.textContent = "Share this answer"; b.classList.remove("copied"); }, 2500);
+      }, function () { window.prompt("Copy this", text + " " + url); });
+    };
     $("#copy").onclick = function () {
       var url = location.origin + "/title?id=" + W.tokenFor(tok), b = this;
       (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { b.textContent = "✓ Copied"; }, function () { window.prompt("Copy this link", url); });
-      track("title_shared", { title: d.title.slice(0, 100) });
+      track("title_shared", { title: d.title.slice(0, 100), method: "clipboard", placement: "copy_link" });
     };
     var l = $("#list"); if (l) l.onclick = function () { track("list_started", { source: "title_page" }); };
     var t = $("#trailer"); if (t) t.onclick = function () { track("trailer_clicked", { title: d.title.slice(0, 100), source: "title_page" }); };
